@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Adventure</title>
+<meta name="claude:search" content="Math Adventure adalah website belajar matematika interaktif untuk siswa kelas 6 SD: bilangan prima, KPK, FPB, perkalian, pembagian, dan pecahan campuran. Siswa membaca materi bergambar, mencoba simulasi, dan mengerjakan 180 soal latihan dengan XP, level, dan badge. Tampilan dashboard belajar ala gamifikasi dengan warna indigo dan ungu, dilengkapi mode flashcard, tantangan campuran, simulasi ujian, dan kotak alat kalkulator bertahap.">
+<meta name="description" content="Math Adventure — Belajar, Berlatih, dan Jadi Jago Matematika! Platform latihan matematika interaktif untuk kelas 6 SD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ramah, jelas, menyemangati — seperti kakak tutor yang sabar.
+   IDEA: buku petualangan berpetak (kertas kotak-kotak) dengan peta materi dan stempel badge.
+   PICTURE: ilustrasi SVG matematika per materi; simulasi interaktif adalah gambar utamanya.
+   COLOUR/TYPE: indigo dominan, ungu pendukung, kuning aksen; Plus Jakarta Sans.
+   LAYOUT: sidebar di desktop, bottom nav di ponsel, satu kolom fokus untuk latihan. */
+:root{color-scheme:light dark;
+--pri:#6366F1;--pri-d:#4F46E5;--sec:#8B5CF6;--ok:#22C55E;--ok-d:#15803D;--acc:#FBBF24;--err:#EF4444;--err-d:#B91C1C;
+
+
+
+--sh:0 1px 2px rgba(15,23,42,.06),0 6px 20px rgba(15,23,42,.06);--r:18px}
+:root{--bg:#F8FAFC;--card:#FFFFFF;--ink:#1E293B;--mut:#475569;--line:#E2E8F0;--soft:#EEF0FF;--soft2:#F5F3FF;--okbg:#DCFCE7;--errbg:#FEE2E2;--accbg:#FEF3C7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F1222;--card:#181C33;--ink:#E7EAF6;--mut:#A7AECB;--line:#2A3052;--soft:#232A52;--soft2:#2A2450;--okbg:#12351F;--errbg:#3D1518;--accbg:#3A2E0C}}
+:root[data-theme=dark]{--bg:#0F1222;--card:#181C33;--ink:#E7EAF6;--mut:#A7AECB;--line:#2A3052;--soft:#232A52;--soft2:#2A2450;--okbg:#12351F;--errbg:#3D1518;--accbg:#3A2E0C}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.2;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(26px,4vw,38px);font-weight:800}h2{font-size:clamp(21px,2.6vw,27px);font-weight:800}h3{font-size:19px;font-weight:700}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+#main:focus,#main:focus-visible{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Layout ---------- */
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--card);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;text-decoration:none;color:inherit}
+.brand b{font-size:19px;font-weight:800;letter-spacing:-.01em}.brand small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.nav-a{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border-radius:14px;text-decoration:none;color:var(--mut);font-weight:600}
+.nav-a svg{width:22px;height:22px;flex:none}
+.nav-a:hover{background:var(--soft);color:var(--ink)}
+.nav-a[aria-current=page]{background:var(--pri);color:#fff}
+.side .xpbox{margin-top:auto;background:var(--soft);border-radius:16px;padding:14px}
+.main{padding:24px clamp(16px,3.5vw,44px) 40px;max-width:1180px;width:100%;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
+.bnav{display:none}
+@media (max-width:899px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{display:none}
+ .main{padding:16px 14px calc(96px + env(safe-area-inset-bottom))}
+ .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(15,23,42,.08)}
+ .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;justify-content:center;text-decoration:none;color:var(--mut);font-size:12px;font-weight:700;border-radius:12px}
+ .bnav a svg{width:22px;height:22px}
+ .bnav a[aria-current=page]{color:var(--pri);background:var(--soft)}
+}
+
+/* ---------- Components ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:14px;border:2px solid transparent;background:var(--pri);color:#fff;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s,box-shadow .15s;box-shadow:0 3px 0 var(--pri-d)}
+.btn:hover{background:var(--pri-d)}.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.sec{background:var(--card);color:var(--pri);border-color:var(--pri);box-shadow:none}
+.btn.sec:hover{background:var(--soft)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn.ghost:hover{background:var(--soft)}
+.btn.ok{background:var(--ok-d);box-shadow:0 3px 0 #166534}.btn.warn{background:var(--err-d);box-shadow:0 3px 0 #7F1D1D}
+.btn.yel{background:var(--acc);color:#1E293B;box-shadow:0 3px 0 #D97706}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:15px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mut)}
+.bar{height:12px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--pri),var(--sec));transition:width .5s}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--soft);color:var(--pri-d);white-space:nowrap}
+:root[data-theme=dark] .tag{color:#C7D2FE}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#C7D2FE}}
+.tag.l1{background:var(--okbg);color:var(--ok-d)}.tag.l2{background:var(--accbg);color:#92400E}.tag.l3{background:var(--errbg);color:var(--err-d)}
+input[type=text],input[type=number],input:not([type]),select{min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:17px;width:100%}
+input:focus,select:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 4px rgba(99,102,241,.2)}
+label{font-weight:600}
+.field{display:grid;gap:6px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .15em;font-weight:700}
+.frac>span{padding:0 .2em}.frac>span:first-child{border-bottom:2px solid currentColor}
+.mixed{display:inline-flex;align-items:center;gap:.08em;vertical-align:middle}
+.mixed .w{font-weight:800}
+.note{border-radius:14px;padding:14px 16px;background:var(--soft);border:1px solid var(--line)}
+.note.tip{background:var(--accbg);border-color:#FCD34D}.note.bad{background:var(--errbg);border-color:#FCA5A5}.note.good{background:var(--okbg);border-color:#86EFAC}
+.steps li>span{flex:1}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.steps li{counter-increment:s;display:flex;flex-wrap:nowrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.steps li::before{flex:none;align-self:flex-start;content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.empty{text-align:center;padding:32px 16px;color:var(--mut)}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.toast-wrap{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:90;display:grid;gap:8px;width:min(92vw,420px)}
+.toast{background:#1E293B;color:#fff;padding:12px 16px;border-radius:14px;font-weight:600;box-shadow:var(--sh);animation:fade .3s}
+dialog{border:none;border-radius:20px;padding:0;max-width:min(92vw,460px);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,23,42,.5)}
+dialog .dbody{padding:24px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:95}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:6px;border-radius:16px;margin-bottom:18px;overflow-x:auto}
+.tabs button{flex:1 0 auto;min-height:46px;border:none;background:transparent;border-radius:12px;padding:8px 16px;font-weight:700;cursor:pointer;color:var(--mut);white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--pri);color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--pri);background:var(--soft);color:var(--pri-d)}
+:root[data-theme=dark] .seg button[aria-pressed=true]{color:#C7D2FE}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true]{color:#C7D2FE}}
+.sect-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 12px;flex-wrap:wrap}
+.ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none}
+.ico svg{width:30px;height:30px}
+</style>
+</head>
+<body>
+<style>
+/* Dashboard */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:clamp(20px,3.5vw,36px);color:#fff;background:var(--pri);
+ background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(135deg,#6366F1,#8B5CF6);background-size:28px 28px,28px 28px,100% 100%;
+ display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center}
+.hero h1{color:#fff;margin-bottom:6px}.hero p{color:#E0E7FF;font-size:17px}
+.hero .hstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.hstat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 12px}
+.hstat b{display:block;font-size:24px;font-weight:800;line-height:1.1}.hstat span{font-size:13px;color:#E0E7FF}
+.hero .btn.sec{background:#fff;border-color:#fff;color:var(--pri-d)}
+.hero-art{width:100%;max-width:340px;justify-self:center}
+@media (max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.hero-art{max-width:200px}}
+.ring{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),rgba(255,255,255,.2) 0);display:grid;place-items:center}
+.ring>div{width:92px;height:92px;border-radius:50%;background:#5B4FE6;display:grid;place-items:center;text-align:center;font-weight:800;font-size:24px;line-height:1}
+.ring small{display:block;font-size:11px;font-weight:600;color:#E0E7FF}
+.tcard{display:flex;flex-direction:column;gap:12px;transition:transform .2s,box-shadow .2s}
+.tcard:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(99,102,241,.16)}
+.tcard .top{display:flex;gap:12px;align-items:center}
+.tcard p{color:var(--mut);margin:0;font-size:15px}
+.tcard .meta{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);font-weight:600}
+.tcard .btn{margin-top:auto}
+/* Topic */
+.thead{display:flex;gap:16px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.lcards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.lcard h3{display:flex;gap:8px;align-items:center}
+.lcard .lbl{font-size:13px;font-weight:800;color:var(--sec);text-transform:none;margin-bottom:4px;display:block}
+.formula{font-size:22px;font-weight:800;text-align:center;padding:16px;border-radius:14px;background:var(--soft2);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.wide{grid-column:1/-1}
+/* Practice */
+.qwrap{max-width:760px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.qcard{padding:clamp(18px,3vw,30px)}
+.qtext{font-size:clamp(19px,2.4vw,23px);font-weight:700;line-height:1.5;margin-bottom:20px}
+.choices{display:grid;gap:10px}
+.choice{display:flex;align-items:center;gap:12px;min-height:58px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;font-weight:600;text-align:left;width:100%;transition:border-color .15s,background .15s}
+.choice:hover{border-color:var(--pri)}
+.choice .k{width:34px;height:34px;flex:none;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:800;color:var(--pri-d)}
+.choice[aria-checked=true]{border-color:var(--pri);background:var(--soft)}
+.choice[aria-checked=true] .k{background:var(--pri);color:#fff}
+.choice.right{border-color:var(--ok);background:var(--okbg)}.choice.wrong{border-color:var(--err);background:var(--errbg)}
+.choice .mark{margin-left:auto;font-weight:800;font-size:14px;white-space:nowrap}
+.ans-in{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ans-in input{max-width:260px;font-size:22px;font-weight:700;text-align:center}
+.fin{display:inline-grid;gap:6px;justify-items:center}
+.fin input{width:110px;text-align:center;font-size:22px;font-weight:700}
+.fin hr{width:120px;border:none;border-top:3px solid var(--ink);margin:0}
+.fb{margin-top:18px;border-radius:16px;padding:16px 18px;border:2px solid}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}.fb.no{background:var(--accbg);border-color:var(--acc)}.fb.info{background:var(--soft);border-color:var(--line)}
+.fb h3{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.qactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.qactions .btn{flex:1 1 180px}
+.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.96)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+.xpfly{display:inline-block;background:var(--acc);color:#1E293B;font-weight:800;border-radius:999px;padding:2px 10px;animation:fade .4s}
+/* Results */
+.score-big{font-size:clamp(56px,9vw,88px);font-weight:800;line-height:1;color:var(--pri)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-size:26px;font-weight:800}.stat span{font-size:14px;color:var(--mut);font-weight:600}
+.rev{border-left:5px solid var(--line)}.rev.ok{border-left-color:var(--ok)}.rev.no{border-left-color:var(--err)}
+/* Badges */
+.badge{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.badge .medal{width:56px;height:56px;flex:none}
+.badge.locked{background:var(--bg)}.badge.locked .medal{filter:grayscale(1);opacity:.45}
+.badge b{display:block}.badge small{color:var(--mut);font-size:13px;display:block;line-height:1.4}
+/* Exam */
+.qnav{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.qnav button{min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}
+.qnav button.done{background:var(--soft);border-color:var(--pri);color:var(--pri-d)}
+.qnav button.cur{outline:3px solid var(--acc)}
+.qnav button.flag::after{content:"•";color:var(--err)}
+.exgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}.exside{position:sticky;top:16px}
+@media (max-width:1050px){.exgrid{grid-template-columns:minmax(0,1fr)}.exside{position:static}}
+/* Flashcard */
+.flash{perspective:1200px;max-width:560px;margin:0 auto}
+.flash .inner{position:relative;min-height:300px;transition:transform .6s;transform-style:preserve-3d;cursor:pointer}
+.flash.flip .inner{transform:rotateY(180deg)}
+.flash .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;padding:28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;box-shadow:var(--sh);border:1px solid var(--line)}
+.flash .front{background:linear-gradient(135deg,#6366F1,#8B5CF6);color:#fff}
+.flash .back{background:var(--card);transform:rotateY(180deg)}
+.flash .front h2{color:#fff}
+@media (prefers-reduced-motion:reduce){.flash .back{transform:none;display:none}.flash.flip .back{display:flex}.flash.flip .front{display:none}.flash.flip .inner{transform:none}}
+/* Sims */
+.sim{display:grid;gap:16px}
+.nums{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.nums button{aspect-ratio:1;min-height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:clamp(12px,2.2vw,16px);cursor:pointer;padding:0;position:relative}
+.nums button.p{background:#E0E7FF;color:#3730A3;border-color:#A5B4FC}
+.nums button.c{background:var(--bg);color:var(--mut)}
+.nums button.x{background:var(--bg);color:var(--mut);text-decoration:line-through}
+.nums button.sel{outline:3px solid var(--acc);z-index:1}
+.nums button.cur{background:var(--acc);color:#1E293B}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:4px;border:1px solid var(--line)}
+.tree svg{width:100%;height:auto;max-height:420px}
+.mrow{display:flex;flex-wrap:wrap;gap:6px}
+.mrow span{min-width:44px;padding:6px 8px;text-align:center;border-radius:10px;font-weight:700;background:var(--soft);border:2px solid transparent}
+.mrow span.common{border-color:var(--sec);background:var(--soft2)}
+.mrow span.best{background:var(--acc);color:#1E293B;border-color:#D97706}
+.longcalc{font-family:"Courier New",ui-monospace,monospace;font-size:22px;font-weight:700;line-height:1.5;display:inline-block;padding:14px 20px;background:var(--soft2);border-radius:14px;white-space:pre}
+.longcalc .hl{background:var(--acc);color:#1E293B;border-radius:4px}
+.longcalc .ul{text-decoration:underline}
+.objs{display:flex;flex-wrap:wrap;gap:10px}
+.grp{border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:4px;min-width:70px;align-items:center;justify-content:center;background:var(--card)}
+.grp .who{width:100%;text-align:center;font-size:13px;font-weight:700;color:var(--mut)}
+.dot{width:20px;height:20px;border-radius:50%;background:var(--pri);display:inline-block}
+.dot.b{background:var(--sec)}.dot.y{background:var(--acc)}.dot.g{background:var(--ok)}
+.arr{display:inline-grid;gap:4px}
+.ttab{border-collapse:separate;border-spacing:2px;font-size:14px}
+.ttab td,.ttab th{padding:0;border:none;text-align:center}
+.ttab button{width:100%;min-width:30px;min-height:34px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;font-size:13px;padding:0}
+.ttab th{background:var(--soft);border-radius:6px;font-weight:800;color:var(--pri-d);min-width:30px;height:34px}
+.ttab button.hr{background:var(--soft2)}.ttab button.hit{background:var(--pri);color:#fff}
+.out{min-height:40px}
+.calc-steps .steps li{font-size:16px}
+.cls{color:var(--pri);font-weight:800}.cln{color:#0E7490;font-weight:800}.cld{color:#BE185D;font-weight:800}
+.big-res{font-size:28px;font-weight:800;color:var(--pri-d);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+
+<a href="#main" class="sr" style="position:absolute">Lewati ke konten utama</a>
+<div class="app">
+ <aside class="side" aria-label="Navigasi utama">
+  <a class="brand" href="#beranda" aria-label="Math Adventure beranda">
+   <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#6366F1"/><path d="M12 30 L18 14 L24 26 L29 18 L33 30" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="12" r="4" fill="#FBBF24"/></svg>
+   <span><b>Math Adventure</b><small>Belajar, Berlatih, Jadi Jago!</small></span>
+  </a>
+  <nav id="sideNav" style="display:grid;gap:4px"></nav>
+  <div class="xpbox" id="sideXP"></div>
+ </aside>
+ <main class="main" id="main" tabindex="-1"></main>
+</div>
+<nav class="bnav" id="bottomNav" aria-label="Navigasi bawah"></nav>
+<div class="toast-wrap" id="toasts" role="status" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<dialog id="dlg" aria-labelledby="dlgT"><div class="dbody"><h2 id="dlgT"></h2><div id="dlgB"></div><div class="row" id="dlgA" style="margin-top:18px;justify-content:flex-end"></div></div></dialog>
+<noscript><p style="padding:24px">Math Adventure membutuhkan JavaScript agar dapat digunakan.</p></noscript>
+<script>
+(()=>{
+"use strict";
+/* =========================================================
+   UTILITAS MATEMATIKA & LANGKAH PENYELESAIAN
+   ========================================================= */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const gcdA=a=>a.reduce(gcd);
+const lcmA=a=>a.reduce(lcm);
+const factors=n=>{const r=[];for(let i=1;i<=n;i++)if(n%i===0)r.push(i);return r};
+const isPrime=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const pf=n=>{const r=[];let d=2;while(n>1&&d*d<=n){while(n%d===0){r.push(d);n/=d}d++}if(n>1)r.push(n);return r};
+const SUP={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'};
+const sup=e=>String(e).split('').map(c=>SUP[c]).join('');
+const pfMap=n=>{const m=new Map();pf(n).forEach(p=>m.set(p,(m.get(p)||0)+1));return m};
+const powStr=(p,e)=>e>1?p+sup(e):String(p);
+const pfStr=n=>n===1?'1':[...pfMap(n)].map(([p,e])=>powStr(p,e)).join(' × ');
+const nf=n=>Number(n).toLocaleString('id-ID');
+const listJ=a=>a.map(nf).join(', ');
+const andJ=a=>a.length<2?a.map(nf).join(''):a.slice(0,-1).map(nf).join(', ')+' dan '+nf(a[a.length-1]);
+const F=(n,d)=>`[[${n}/${d}]]`;
+const MX=(w,n,d)=>`[[${w}|${n}/${d}]]`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Ubah markup [[n/d]] dan [[w|n/d]] menjadi pecahan vertikal */
+const fracHTML=(n,d,cls)=>`<span class="frac" role="math" aria-label="${esc(n)} per ${esc(d)}"><span${cls?` class="${cls[0]}"`:''}>${n}</span><span${cls?` class="${cls[1]}"`:''}>${d}</span></span>`;
+const fmt=t=>esc(t).replace(/\[\[(?:([^|\]]+)\|)?([^\/\]]+)\/([^\]]+)\]\]/g,(m,w,n,d)=>w!==undefined?`<span class="mixed" role="math" aria-label="${w} ${n} per ${d}"><span class="w">${w}</span>${fracHTML(n,d)}</span>`:fracHTML(n,d)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+
+/* ---------- langkah-langkah otomatis ---------- */
+function stepsFactors(n){
+  const pairs=[];for(let i=1;i*i<=n;i++)if(n%i===0)pairs.push(`${i} × ${n/i}`);
+  return [`Cari pasangan bilangan yang hasil kalinya ${n}: ${pairs.join(', ')}.`,`Kumpulkan semua bilangan dari pasangan itu dan urutkan.`,`Faktor ${n} adalah ${listJ(factors(n))} (ada ${factors(n).length} faktor).`];
+}
+function stepsPrime(n){
+  const f=factors(n);
+  return [`Cari semua faktor dari ${n}.`,`Faktor ${n} adalah ${listJ(f)}.`,f.length===2?`Karena hanya punya 2 faktor (1 dan ${n} sendiri), ${n} adalah bilangan prima.`:`Karena punya ${f.length} faktor (lebih dari 2), ${n} adalah bilangan komposit.`];
+}
+function stepsPF(n){
+  const s=[];let x=n;pf(n).forEach(p=>{s.push(`${nf(x)} ÷ ${p} = ${nf(x/p)}`);x/=p});
+  return [`Bagi ${nf(n)} terus-menerus dengan bilangan prima terkecil yang bisa membaginya.`,s.join(' → '),`Kumpulkan semua pembaginya: ${pf(n).join(' × ')}.`,`Tulis dalam bentuk pangkat: ${nf(n)} = ${pfStr(n)}.`];
+}
+function multUntil(a,L){const r=[];for(let k=a;k<=L;k+=a)r.push(k);return r}
+function stepsKPK(nums){
+  const L=lcmA(nums);
+  if(nums.length===2&&L<=150&&L/Math.min(...nums)<=12){
+    return [...nums.map(a=>`Kelipatan ${a}: ${listJ(multUntil(a,L))}, …`),`Cari kelipatan yang muncul di semua daftar. Yang paling kecil adalah ${nf(L)}.`,`Jadi, KPK dari ${andJ(nums)} adalah ${nf(L)}.`];
+  }
+  const primes=[...new Set(nums.flatMap(pf))].sort((a,b)=>a-b);
+  const pick=primes.map(p=>{const e=Math.max(...nums.map(a=>pfMap(a).get(p)||0));return powStr(p,e)});
+  return [...nums.map(a=>`Faktorisasi prima ${a} = ${pfStr(a)}`),`Ambil SEMUA faktor prima yang muncul, masing-masing dengan pangkat TERTINGGI: ${pick.join(' × ')}.`,`Hitung: ${pick.join(' × ')} = ${nf(L)}.`,`Jadi, KPK dari ${andJ(nums)} adalah ${nf(L)}.`];
+}
+function stepsFPB(nums){
+  const G=gcdA(nums);
+  if(Math.max(...nums)<=40){
+    const common=factors(G);
+    return [...nums.map(a=>`Faktor ${a}: ${listJ(factors(a))}.`),`Faktor persekutuan (yang sama): ${listJ(common)}.`,`Faktor persekutuan terbesar adalah ${G}.`,`Jadi, FPB dari ${andJ(nums)} adalah ${G}.`];
+  }
+  const primes=[...new Set(nums.flatMap(pf))].sort((a,b)=>a-b).filter(p=>nums.every(a=>pfMap(a).has(p)));
+  const pick=primes.map(p=>powStr(p,Math.min(...nums.map(a=>pfMap(a).get(p)))));
+  return [...nums.map(a=>`Faktorisasi prima ${a} = ${pfStr(a)}`),pick.length?`Ambil faktor prima yang SAMA di semua bilangan, dengan pangkat TERENDAH: ${pick.join(' × ')}.`:`Tidak ada faktor prima yang sama, jadi FPB = 1.`,pick.length?`Hitung: ${pick.join(' × ')} = ${G}.`:'',`Jadi, FPB dari ${andJ(nums)} adalah ${G}.`].filter(Boolean);
+}
+function stepsMul(a,b){
+  const P=a*b;
+  if(b<10){
+    const ds=String(a).split('').map((c,i,arr)=>Number(c)*10**(arr.length-1-i)).filter(x=>x>0);
+    return [`Pecah ${nf(a)} menurut nilai tempatnya: ${ds.map(nf).join(' + ')}.`,`Kalikan masing-masing dengan ${b}: ${ds.map(x=>`${nf(x)} × ${b} = ${nf(x*b)}`).join('; ')}.`,`Jumlahkan: ${ds.map(x=>nf(x*b)).join(' + ')} = ${nf(P)}.`,`Jadi, ${nf(a)} × ${b} = ${nf(P)}.`];
+  }
+  const ds=String(b).split('').map((c,i,arr)=>Number(c)*10**(arr.length-1-i)).filter(x=>x>0);
+  return [`Pecah ${nf(b)} menurut nilai tempatnya: ${ds.map(nf).join(' + ')}.`,...ds.map(x=>`${nf(a)} × ${nf(x)} = ${nf(a*x)}`),`Jumlahkan hasilnya: ${ds.map(x=>nf(a*x)).join(' + ')} = ${nf(P)}.`,`Jadi, ${nf(a)} × ${nf(b)} = ${nf(P)}.`];
+}
+function divRecords(a,b){
+  const dg=String(a).split('').map(Number);let cur=0,started=false;const rec=[];
+  dg.forEach((d,i)=>{cur=cur*10+d;if(!started&&cur<b&&i<dg.length-1)return;const q=Math.floor(cur/b),prod=q*b,rem=cur-prod;rec.push({i,cur,q,prod,rem,next:i<dg.length-1?dg[i+1]:null});cur=rem;started=true});
+  return {rec,q:Math.floor(a/b),r:a%b};
+}
+function stepsDiv(a,b){
+  const {rec,q,r}=divRecords(a,b);const s=[];
+  rec.forEach((x,k)=>{s.push(`${k===0?`Ambil ${nf(x.cur)} dari depan. `:''}Bagi: ${nf(x.cur)} ÷ ${b} = ${x.q}. Kali: ${x.q} × ${b} = ${nf(x.prod)}. Kurang: ${nf(x.cur)} − ${nf(x.prod)} = ${x.rem}.${x.next!==null?` Turunkan ${x.next} → menjadi ${nf(x.rem*10+x.next)}.`:''}`)});
+  s.push(r?`Hasil bagi ${nf(q)} dengan sisa ${r}. Periksa: ${nf(q)} × ${b} + ${r} = ${nf(a)}.`:`Hasilnya ${nf(q)} tanpa sisa. Periksa: ${nf(q)} × ${b} = ${nf(a)}.`);
+  return s;
+}
+function stepsMixed(w,n,d,simplify){
+  const N=w*d+n,g=gcd(N,d);
+  const s=[`Kalikan bilangan bulat dengan penyebut: ${w} × ${d} = ${w*d}.`,`Tambahkan pembilangnya: ${w*d} + ${n} = ${N}. Ini menjadi pembilang baru.`,`Penyebutnya tetap ${d}. Jadi ${MX(w,n,d)} = ${F(N,d)}.`];
+  if(simplify&&g>1)s.push(`Sederhanakan: bagi pembilang dan penyebut dengan FPB-nya, yaitu ${g}: ${F(N,d)} = ${F(N/g,d/g)}.`);
+  return s;
+}
+const toNum=s=>{const t=String(s).trim().replace(/[.\s]/g,'').replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(t))return NaN;return Number(t)};
+
+/* =========================================================
+   BANK SOAL — 6 materi × 30 soal = 180 soal
+   Setiap materi: 15 PG, 10 isian, 5 cerita; 10 mudah, 10 sedang, 10 sulit.
+   Kunci jawaban numerik dihitung langsung oleh fungsi matematika agar selalu tepat.
+   ========================================================= */
+const BANK=[];const _cnt={};
+const TCODE={prima:'PRM',kpk:'KPK',fpb:'FPB',kali:'KAL',bagi:'BAG',pecahan:'PEC'};
+const show=v=>typeof v==='number'?nf(v):String(v);
+function add(topic,level,type,q,ans,o){
+  const n=_cnt[topic]=(_cnt[topic]||0)+1;
+  const it={id:TCODE[topic]+'-'+String(n).padStart(2,'0'),topic,level,type,q,hint:o.hint,steps:o.steps,explain:o.explain};
+  if(type==='pg'){it.choices=[show(ans),...o.wrong.map(show)];it.answer=show(ans)}
+  else it.answer=(ans&&typeof ans==='object')?ans:{kind:'num',v:ans};
+  if(o.unit)it.unit=o.unit;
+  BANK.push(it);
+}
+const FA=(n,d,simplest)=>({kind:'frac',n,d,simplest:!!simplest});
+
+/* ---------------- MATERI 1: BILANGAN PRIMA ---------------- */
+{const T='prima';
+const H1='Bilangan prima hanya punya tepat 2 faktor: 1 dan bilangan itu sendiri.';
+// Level 1
+add(T,1,'pg','Manakah yang merupakan bilangan prima?',13,{wrong:[9,15,21],hint:'Coba cari apakah ada bilangan selain 1 dan dirinya sendiri yang bisa membagi habis.',steps:['9 = 3 × 3, jadi komposit.','15 = 3 × 5, jadi komposit.','21 = 3 × 7, jadi komposit.',...stepsPrime(13).slice(1)],explain:'13 hanya habis dibagi 1 dan 13, jadi 13 adalah bilangan prima.'});
+add(T,1,'pg','Bilangan prima adalah bilangan asli yang memiliki tepat … faktor.',2,{wrong:[1,3,4],hint:'Ingat contoh 7: faktornya 1 dan 7.',steps:['Ambil contoh bilangan prima, misalnya 7.','Faktor 7 adalah 1 dan 7.','Jumlah faktornya ada 2.'],explain:'Bilangan prima tepat memiliki 2 faktor, yaitu 1 dan bilangan itu sendiri.'});
+add(T,1,'pg','Faktor dari 12 adalah …','1, 2, 3, 4, 6, 12',{wrong:['1, 2, 4, 6, 12','2, 3, 4, 6','1, 2, 3, 6, 12, 24'],hint:'Cari pasangan bilangan yang jika dikalikan hasilnya 12.',steps:stepsFactors(12),explain:'Faktor adalah bilangan yang membagi habis 12: 1, 2, 3, 4, 6, dan 12.'});
+add(T,1,'pg','Satu-satunya bilangan prima genap adalah …',2,{wrong:[0,4,1],hint:'Semua bilangan genap habis dibagi 2.',steps:['Bilangan genap pasti habis dibagi 2.','Untuk bilangan genap selain 2, faktornya lebih dari dua (1, 2, dan dirinya).','2 hanya punya faktor 1 dan 2, jadi 2 adalah bilangan prima.'],explain:'2 adalah satu-satunya bilangan prima genap karena bilangan genap lain selalu punya faktor 2 sebagai faktor tambahan.'});
+add(T,1,'pg','Manakah yang merupakan bilangan komposit?',14,{wrong:[7,11,17],hint:'Bilangan komposit punya lebih dari 2 faktor.',steps:stepsPrime(14),explain:'14 = 2 × 7, jadi faktornya 1, 2, 7, 14 (lebih dari 2). 14 adalah bilangan komposit.'});
+add(T,1,'isian','Berapa banyak faktor dari 17?',2,{hint:H1,steps:stepsPrime(17),explain:'Faktor 17 hanya 1 dan 17, jadi ada 2 faktor.'});
+add(T,1,'isian','Bilangan prima yang paling kecil adalah …',2,{hint:'Ingat: 1 bukan bilangan prima.',steps:['1 hanya punya 1 faktor, jadi bukan prima.','Faktor 2 adalah 1 dan 2 (tepat dua faktor).','Jadi bilangan prima terkecil adalah 2.'],explain:'Bilangan prima terkecil adalah 2.'});
+add(T,1,'isian','Tuliskan bilangan prima terbesar yang kurang dari 20.',19,{hint:'Periksa mundur dari 19, 18, 17, …',steps:stepsPrime(19),explain:'19 hanya habis dibagi 1 dan 19, dan 19 < 20. Jadi jawabannya 19.'});
+add(T,1,'isian','Ada berapa banyak bilangan prima dari 1 sampai 10?',4,{hint:'Daftar bilangan 2 sampai 10 lalu coret yang punya faktor lain.',steps:['Periksa satu per satu dari 1 sampai 10.','1 bukan prima. 4, 6, 8, 9, 10 adalah komposit.','Bilangan primanya: 2, 3, 5, 7.','Jumlahnya ada 4.'],explain:'Bilangan prima dari 1–10 adalah 2, 3, 5, 7 → ada 4 bilangan.'});
+add(T,1,'cerita','Bu Sari memiliki 15 kue. Ia ingin menyusun kue itu dalam beberapa baris dengan jumlah kue tiap baris sama dan tidak ada sisa. Ada berapa banyak pilihan jumlah kue per baris yang mungkin?',4,{hint:'Jumlah kue per baris harus faktor dari 15.',steps:stepsFactors(15).concat(['Setiap faktor adalah satu pilihan, jadi ada 4 pilihan.']),explain:'Pilihannya adalah faktor 15: 1, 3, 5, 15. Jadi ada 4 pilihan.'});
+// Level 2
+add(T,2,'pg','Faktorisasi prima dari 24 adalah …','2³ × 3',{wrong:['2² × 6','2 × 3 × 4','2² × 3²'],hint:'Faktorisasi prima hanya boleh berisi bilangan prima. 6 dan 4 bukan bilangan prima.',steps:stepsPF(24),explain:'24 = 2 × 2 × 2 × 3 = 2³ × 3.'});
+add(T,2,'pg','Manakah kelompok yang semuanya bilangan prima?','2, 3, 5, 7',{wrong:['1, 3, 5, 7','3, 5, 9, 11','5, 7, 11, 15'],hint:'Periksa angka 1, 9, dan 15.',steps:['1 bukan bilangan prima.','9 = 3 × 3 (komposit).','15 = 3 × 5 (komposit).','2, 3, 5, 7 masing-masing hanya punya 2 faktor.'],explain:'Hanya kelompok 2, 3, 5, 7 yang semuanya bilangan prima.'});
+add(T,2,'pg','Mengapa angka 1 bukan bilangan prima?','Karena 1 hanya memiliki satu faktor',{wrong:['Karena 1 adalah bilangan ganjil','Karena 1 terlalu kecil','Karena 1 habis dibagi 2'],hint:H1,steps:['Bilangan prima harus punya tepat 2 faktor.','Faktor 1 hanya 1 saja.','Satu faktor ≠ dua faktor, jadi 1 bukan prima.'],explain:'Bilangan prima harus punya tepat dua faktor, sedangkan 1 hanya punya satu faktor.'});
+add(T,2,'pg','Banyak bilangan prima di antara 20 dan 30 adalah …',2,{wrong:[1,3,4],hint:'Periksa 21 sampai 29. Bilangan genap pasti bukan prima.',steps:['Bilangan ganjil antara 20 dan 30: 21, 23, 25, 27, 29.','21 = 3 × 7, 25 = 5 × 5, 27 = 3 × 9 (komposit).','23 dan 29 adalah bilangan prima.','Jadi ada 2 bilangan prima.'],explain:'Bilangan prima di antara 20 dan 30 adalah 23 dan 29.'});
+add(T,2,'pg','Faktorisasi prima dari 36 adalah …','2² × 3²',{wrong:['2 × 3 × 6','4 × 9','2³ × 3'],hint:'Gunakan pohon faktor: 36 = 2 × 18.',steps:stepsPF(36),explain:'36 = 2 × 2 × 3 × 3 = 2² × 3².'});
+add(T,2,'isian','Berapakah jumlah semua bilangan prima di antara 10 dan 20?',11+13+17+19,{hint:'Cari dulu bilangan primanya, lalu jumlahkan.',steps:['Bilangan prima di antara 10 dan 20: 11, 13, 17, 19.','Jumlahkan: 11 + 13 + 17 + 19 = 60.'],explain:'11 + 13 + 17 + 19 = 60.'});
+add(T,2,'isian','Berapakah faktor prima terbesar dari 42?',7,{hint:'Buat faktorisasi prima dari 42.',steps:stepsPF(42).concat(['Faktor prima 42 adalah 2, 3, 7. Yang terbesar 7.']),explain:'42 = 2 × 3 × 7, jadi faktor prima terbesarnya 7.'});
+add(T,2,'isian','Ada berapa banyak faktor dari 36?',factors(36).length,{hint:'Cari semua pasangan perkalian yang hasilnya 36. Hati-hati, 6 × 6 hanya dihitung sekali.',steps:stepsFactors(36),explain:'Faktor 36: 1, 2, 3, 4, 6, 9, 12, 18, 36 → ada 9 faktor.'});
+add(T,2,'cerita','Kode loker Rafi adalah bilangan prima terbesar yang kurang dari 50. Berapakah kode loker Rafi?',47,{hint:'Periksa mundur: 49, 48, 47, …',steps:['49 = 7 × 7 (komposit).','48 genap (komposit).',...stepsPrime(47).slice(1)],explain:'Bilangan prima terbesar di bawah 50 adalah 47.'});
+add(T,2,'cerita','Sebuah kelas memiliki 28 siswa. Guru ingin membagi siswa ke dalam kelompok yang sama besar tanpa sisa, dan banyak anggota tiap kelompok harus bilangan prima. Berapa anggota paling banyak dalam tiap kelompok?',7,{hint:'Cari faktor prima dari 28.',steps:stepsPF(28).concat(['Faktor prima 28 adalah 2 dan 7.','Yang paling besar adalah 7.']),explain:'28 = 2² × 7. Faktor prima terbesarnya 7, jadi tiap kelompok paling banyak 7 siswa (4 kelompok).'});
+// Level 3
+add(T,3,'pg','Faktorisasi prima dari 180 adalah …','2² × 3² × 5',{wrong:['2 × 3² × 10','2³ × 3 × 5','2² × 3 × 15'],hint:'10 dan 15 bukan bilangan prima. Periksa juga hasil perkaliannya.',steps:stepsPF(180),explain:'180 = 2 × 2 × 3 × 3 × 5 = 2² × 3² × 5.'});
+add(T,3,'pg','Pernyataan yang benar tentang bilangan 91 adalah …','Komposit, karena 91 = 7 × 13',{wrong:['Prima, karena 91 bilangan ganjil','Prima, karena tidak habis dibagi 3','Komposit, karena 91 = 3 × 31'],hint:'Coba bagi 91 dengan 7.',steps:['91 ÷ 7 = 13, jadi 91 = 7 × 13.','Faktor 91: 1, 7, 13, 91 (4 faktor).','Jadi 91 adalah bilangan komposit.'],explain:'91 = 7 × 13, sehingga 91 adalah bilangan komposit. Bilangan ganjil belum tentu prima!'});
+add(T,3,'pg','Bilangan yang faktorisasi primanya 2³ × 5 × 7 adalah …',2*2*2*5*7,{wrong:[210,140,350],hint:'Hitung 2³ dulu, lalu kalikan dengan 5 dan 7.',steps:['2³ = 2 × 2 × 2 = 8.','8 × 5 = 40.','40 × 7 = 280.'],explain:'2³ × 5 × 7 = 8 × 35 = 280.'});
+add(T,3,'pg','Di antara 87, 93, 97, dan 99, manakah yang merupakan bilangan prima?',97,{wrong:[87,93,99],hint:'Coba bagi masing-masing bilangan dengan 3.',steps:['87 = 3 × 29 (komposit).','93 = 3 × 31 (komposit).','99 = 9 × 11 (komposit).','97 tidak habis dibagi 2, 3, 5, atau 7 (cukup diperiksa sampai 9 × 9 = 81 < 97 < 10 × 10). Jadi 97 prima.'],explain:'97 adalah bilangan prima. 87, 93, 99 semuanya habis dibagi 3.'});
+add(T,3,'pg','Faktorisasi prima dari 210 adalah …','2 × 3 × 5 × 7',{wrong:['2 × 3 × 35','2² × 3 × 5 × 7','2 × 5 × 21'],hint:'35 dan 21 bukan bilangan prima.',steps:stepsPF(210),explain:'210 = 2 × 3 × 5 × 7.'});
+add(T,3,'isian','Ada berapa banyak bilangan prima dari 1 sampai 50?',Array.from({length:50},(_,i)=>i+1).filter(isPrime).length,{hint:'Gunakan Saringan Eratosthenes: coret kelipatan 2, 3, 5, dan 7.',steps:['Coret 1, lalu coret kelipatan 2, 3, 5, dan 7 (kecuali bilangan itu sendiri).','Sisa bilangan: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47.','Hitung: ada 15 bilangan prima.'],explain:'Ada 15 bilangan prima dari 1 sampai 50.'});
+add(T,3,'isian','Berapakah hasil kali semua faktor prima yang berbeda dari 60?',2*3*5,{hint:'Faktorisasi prima 60 dulu, lalu ambil tiap bilangan prima sekali saja.',steps:stepsPF(60).concat(['Faktor prima berbeda: 2, 3, 5.','Hasil kali: 2 × 3 × 5 = 30.']),explain:'60 = 2² × 3 × 5. Faktor prima berbedanya 2, 3, 5 dan hasil kalinya 30.'});
+add(T,3,'isian','Berapakah nilai dari 2² × 3 × 11?',4*3*11,{hint:'2² = 4.',steps:['2² = 4.','4 × 3 = 12.','12 × 11 = 132.'],explain:'2² × 3 × 11 = 132.'});
+add(T,3,'cerita','Ani memikirkan sebuah bilangan prima di antara 60 dan 70. Angka satuannya adalah 1. Bilangan berapakah yang dipikirkan Ani?',61,{hint:'Bilangan di antara 60 dan 70 dengan satuan 1 hanya ada satu.',steps:['Bilangan di antara 60 dan 70 yang satuannya 1 adalah 61.',...stepsPrime(61).slice(1)],explain:'61 adalah bilangan prima dan satuannya 1.'});
+add(T,3,'cerita','Pak Ahmad menanam 77 pohon dalam beberapa baris sama banyak. Banyak baris dan banyak pohon tiap baris sama-sama bilangan prima, dan banyak barisnya lebih sedikit daripada banyak pohon tiap baris. Ada berapa baris?',7,{hint:'Tulis 77 sebagai perkalian dua bilangan prima.',steps:stepsPF(77).concat(['77 = 7 × 11. Banyak baris lebih sedikit, jadi 7 baris berisi 11 pohon.']),explain:'77 = 7 × 11, jadi ada 7 baris dengan 11 pohon tiap baris.'});
+}
+
+/* ---------------- MATERI 2: KPK ---------------- */
+{const T='kpk';
+const HK='Tulis kelipatan tiap bilangan, lalu cari kelipatan yang sama yang paling kecil.';
+const HKP='Gunakan faktorisasi prima: ambil semua faktor prima dengan pangkat tertinggi.';
+const K=(lv,type,nums,wrong,o={})=>{const L=lcmA(nums);add(T,lv,type,o.q||`Tentukan KPK dari ${andJ(nums)}.`,L,{wrong,hint:o.hint||(lv===3?HKP:HK),steps:(o.pre||[]).concat(stepsKPK(nums)).concat(o.post||[]),explain:o.explain||`KPK dari ${andJ(nums)} adalah ${nf(L)}.`,unit:o.unit})};
+// Level 1
+add(T,1,'pg','Lima kelipatan pertama dari 3 adalah …','3, 6, 9, 12, 15',{wrong:['1, 3, 6, 9, 12','3, 5, 7, 9, 11','6, 9, 12, 16, 18'],hint:'Kelipatan 3 diperoleh dengan mengalikan 3 dengan 1, 2, 3, 4, 5.',steps:['3 × 1 = 3, 3 × 2 = 6, 3 × 3 = 9, 3 × 4 = 12, 3 × 5 = 15.','Jadi lima kelipatan pertama 3: 3, 6, 9, 12, 15.'],explain:'Kelipatan 3 adalah hasil kali 3 dengan bilangan asli: 3, 6, 9, 12, 15.'});
+K(1,'pg',[4,6],[24,2,10]);
+K(1,'pg',[3,5],[8,30,1]);
+add(T,1,'pg','Tiga kelipatan persekutuan pertama dari 2 dan 3 adalah …','6, 12, 18',{wrong:['2, 3, 6','5, 10, 15','4, 9, 12'],hint:'Kelipatan persekutuan muncul di daftar kelipatan 2 dan juga daftar kelipatan 3.',steps:['Kelipatan 2: 2, 4, 6, 8, 10, 12, 14, 16, 18, …','Kelipatan 3: 3, 6, 9, 12, 15, 18, …','Yang sama: 6, 12, 18.'],explain:'Kelipatan persekutuan 2 dan 3 adalah 6, 12, 18, … (kelipatan 6).'});
+add(T,1,'pg','KPK adalah singkatan dari …','Kelipatan Persekutuan Terkecil',{wrong:['Kelompok Pembagi Kecil','Kali Pembagi Kecil','Kelipatan Prima Kecil'],hint:'Kata pertamanya berhubungan dengan "kelipatan".',steps:['K = Kelipatan.','P = Persekutuan (sama-sama dimiliki).','K = Terkecil.'],explain:'KPK = Kelipatan Persekutuan Terkecil.'});
+K(1,'isian',[2,5]);
+K(1,'isian',[6,8]);
+add(T,1,'isian','Kelipatan ke-5 dari 7 adalah …',35,{hint:'Kelipatan ke-5 artinya 7 × 5.',steps:['Kelipatan 7: 7, 14, 21, 28, 35, …','Kelipatan ke-5 = 7 × 5 = 35.'],explain:'7 × 5 = 35.'});
+K(1,'isian',[4,10]);
+K(1,'cerita',[2,3],null,{q:'Lampu merah berkedip setiap 2 detik dan lampu hijau berkedip setiap 3 detik. Jika sekarang keduanya berkedip bersamaan, berapa detik lagi keduanya akan berkedip bersamaan lagi?',hint:'Kata "bersamaan lagi" adalah tanda soal KPK.',explain:'KPK dari 2 dan 3 adalah 6, jadi keduanya berkedip bersamaan lagi 6 detik kemudian.',unit:'detik'});
+// Level 2
+K(2,'pg',[8,12],[48,4,96]);
+K(2,'pg',[9,12],[108,3,72]);
+add(T,2,'pg','Diketahui 12 = 2² × 3 dan 18 = 2 × 3². KPK dari 12 dan 18 adalah …','2² × 3² = 36',{wrong:['2 × 3 = 6','2³ × 3³ = 216','2² × 3 = 12'],hint:HKP,steps:stepsKPK([12,18]),explain:'Ambil 2² (pangkat tertinggi dari 2) dan 3² (pangkat tertinggi dari 3): 4 × 9 = 36.'});
+K(2,'pg',[10,15],[150,5,60]);
+K(2,'pg',[2,3,4],[24,6,9]);
+K(2,'isian',[14,21]);
+K(2,'isian',[15,20]);
+K(2,'isian',[3,4,6]);
+K(2,'cerita',[6,9],null,{q:'Rudi berenang setiap 6 hari sekali, sedangkan Sinta berenang setiap 9 hari sekali. Hari ini mereka berenang bersama. Berapa hari lagi mereka akan berenang bersama lagi?',explain:'KPK dari 6 dan 9 adalah 18, jadi mereka berenang bersama lagi 18 hari kemudian.',unit:'hari'});
+K(2,'cerita',[15,25],null,{q:'Bus A berangkat dari terminal setiap 15 menit, sedangkan bus B setiap 25 menit. Pada pukul 07.00 kedua bus berangkat bersamaan. Berapa menit lagi kedua bus akan berangkat bersamaan lagi?',explain:'KPK dari 15 dan 25 adalah 75, jadi 75 menit lagi (pukul 08.15) kedua bus berangkat bersamaan.',unit:'menit'});
+// Level 3
+K(3,'pg',[18,24],[144,6,432]);
+K(3,'pg',[12,15,20],[120,30,3600]);
+add(T,3,'pg','Diketahui 24 = 2³ × 3 dan 36 = 2² × 3². KPK dari 24 dan 36 adalah …','2³ × 3² = 72',{wrong:['2² × 3 = 12','2⁵ × 3³ = 864','2³ × 3 = 24'],hint:HKP,steps:stepsKPK([24,36]),explain:'Pangkat tertinggi 2 adalah 2³, pangkat tertinggi 3 adalah 3². 8 × 9 = 72.'});
+K(3,'pg',[16,40],[160,8,640]);
+K(3,'pg',[6,8,9],[144,24,432]);
+K(3,'isian',[25,30]);
+K(3,'isian',[8,12,18]);
+K(3,'isian',[21,28]);
+K(3,'cerita',[4,6,8],null,{q:'Tiga lampu hias menyala bergantian. Lampu pertama menyala setiap 4 detik, lampu kedua setiap 6 detik, dan lampu ketiga setiap 8 detik. Jika sekarang ketiganya menyala bersamaan, berapa detik lagi ketiganya menyala bersamaan lagi?',explain:'KPK dari 4, 6, dan 8 adalah 24, jadi 24 detik lagi.',unit:'detik'});
+K(3,'cerita',[10,12,15],null,{q:'Ayah pergi ke kota setiap 10 hari, Paman setiap 12 hari, dan Kakek setiap 15 hari. Mereka bertemu di kota hari ini. Berapa hari lagi mereka akan bertemu di kota bersama-sama?',explain:'KPK dari 10, 12, dan 15 adalah 60, jadi mereka bertemu lagi 60 hari kemudian.',unit:'hari'});
+}
+
+/* ---------------- MATERI 3: FPB ---------------- */
+{const T='fpb';
+const HF='Tulis semua faktor tiap bilangan, lalu cari faktor sama yang paling besar.';
+const HFP='Gunakan faktorisasi prima: ambil faktor prima yang sama dengan pangkat terendah.';
+const G=(lv,type,nums,wrong,o={})=>{const g=gcdA(nums);add(T,lv,type,o.q||`Tentukan FPB dari ${andJ(nums)}.`,o.ans!==undefined?o.ans:g,{wrong,hint:o.hint||(lv===3?HFP:HF),steps:(o.pre||[]).concat(stepsFPB(nums)).concat(o.post||[]),explain:o.explain||`FPB dari ${andJ(nums)} adalah ${g}.`,unit:o.unit})};
+// Level 1
+add(T,1,'pg','Faktor dari 8 adalah …','1, 2, 4, 8',{wrong:['2, 4, 8','1, 2, 3, 4, 8','8, 16, 24'],hint:'Faktor adalah bilangan yang membagi habis 8. Ingat, 1 dan 8 juga termasuk.',steps:stepsFactors(8),explain:'Faktor 8 adalah 1, 2, 4, 8. (8, 16, 24 adalah kelipatan, bukan faktor.)'});
+G(1,'pg',[12,18],[3,36,2]);
+add(T,1,'pg','FPB adalah singkatan dari …','Faktor Persekutuan Terbesar',{wrong:['Faktor Pembagi Bersama','Faktor Prima Besar','Faktor Perkalian Terbesar'],hint:'Mirip KPK, tetapi memakai kata "faktor" dan "terbesar".',steps:['F = Faktor.','P = Persekutuan (sama-sama dimiliki).','B = Terbesar.'],explain:'FPB = Faktor Persekutuan Terbesar.'});
+add(T,1,'pg','Faktor persekutuan dari 6 dan 9 adalah …','1 dan 3',{wrong:['1, 2, dan 3','3 dan 6','1, 3, dan 9'],hint:'Cari faktor yang ada di daftar faktor 6 DAN faktor 9.',steps:['Faktor 6: 1, 2, 3, 6.','Faktor 9: 1, 3, 9.','Yang sama: 1 dan 3.'],explain:'Faktor persekutuan 6 dan 9 adalah 1 dan 3.'});
+G(1,'pg',[8,12],[2,24,8]);
+G(1,'isian',[10,15]);
+G(1,'isian',[16,24]);
+G(1,'isian',[9,27]);
+G(1,'isian',[7,5],null,{hint:'Jika dua bilangan prima berbeda, apa faktor yang sama?',post:['7 dan 5 adalah bilangan prima berbeda, jadi FPB-nya 1.']});
+G(1,'cerita',[14,21],null,{q:'Ibu memiliki 14 apel dan 21 jeruk. Buah-buahan itu akan dimasukkan ke dalam kantong dengan isi tiap kantong sama banyak untuk setiap jenis buah, tanpa sisa. Berapa kantong paling banyak yang dapat dibuat?',hint:'Kata "paling banyak" dan "sama banyak" adalah tanda soal FPB.',post:['Setiap kantong berisi 14 ÷ 7 = 2 apel dan 21 ÷ 7 = 3 jeruk.'],explain:'FPB dari 14 dan 21 adalah 7, jadi paling banyak 7 kantong.',unit:'kantong'});
+// Level 2
+G(2,'pg',[24,36],[6,72,4]);
+add(T,2,'pg','Diketahui 18 = 2 × 3² dan 30 = 2 × 3 × 5. FPB dari 18 dan 30 adalah …','2 × 3 = 6',{wrong:['2 × 3² × 5 = 90','3² = 9','2 × 5 = 10'],hint:HFP,steps:stepsFPB([18,30]),explain:'Faktor prima yang sama: 2 dan 3, masing-masing pangkat terendah: 2 × 3 = 6.'});
+G(2,'pg',[20,30],[5,60,2]);
+add(T,2,'pg','Soal manakah yang diselesaikan dengan FPB?','Membagi 20 pensil dan 30 buku ke dalam paket sama banyak sebanyak-banyaknya',{wrong:['Menentukan kapan dua lampu menyala bersamaan lagi','Menentukan kapan dua teman bertemu lagi di perpustakaan','Menentukan kapan dua bus berangkat bersamaan lagi'],hint:'FPB dipakai untuk "membagi" atau "mengelompokkan" sebanyak-banyaknya. KPK untuk "bersamaan lagi".',steps:['Soal "bersamaan lagi" atau "bertemu lagi" memakai KPK.','Soal "membagi sama banyak sebanyak-banyaknya" memakai FPB.'],explain:'Membagi barang ke paket sama banyak sebanyak-banyaknya adalah soal FPB.'});
+G(2,'pg',[12,18,24],[12,3,72]);
+G(2,'isian',[42,56]);
+G(2,'isian',[45,60]);
+G(2,'isian',[16,24,40]);
+G(2,'cerita',[32,48],null,{q:'Bu Guru memiliki 32 pensil dan 48 buku tulis. Semua pensil dan buku akan dibagikan kepada beberapa kelompok siswa dengan jumlah yang sama tiap kelompok, tanpa sisa. Berapa kelompok paling banyak yang dapat dibentuk?',post:['Tiap kelompok mendapat 32 ÷ 16 = 2 pensil dan 48 ÷ 16 = 3 buku.'],explain:'FPB dari 32 dan 48 adalah 16, jadi paling banyak 16 kelompok.',unit:'kelompok'});
+G(2,'cerita',[30,45],null,{q:'Kakak memiliki pita merah 30 cm dan pita biru 45 cm. Kedua pita akan dipotong dengan panjang yang sama, sepanjang-panjangnya, tanpa sisa. Berapa cm panjang setiap potongan?',post:['Pita merah menjadi 30 ÷ 15 = 2 potong, pita biru 45 ÷ 15 = 3 potong.'],explain:'FPB dari 30 dan 45 adalah 15, jadi tiap potongan 15 cm.',unit:'cm'});
+// Level 3
+G(3,'pg',[48,72],[12,144,8]);
+G(3,'pg',[36,54,90],[9,6,540]);
+add(T,3,'pg','Diketahui 60 = 2² × 3 × 5 dan 84 = 2² × 3 × 7. FPB dari 60 dan 84 adalah …','2² × 3 = 12',{wrong:['2² × 3 × 5 × 7 = 420','2 × 3 = 6','2² = 4'],hint:HFP,steps:stepsFPB([60,84]),explain:'Faktor prima yang sama: 2² dan 3. 4 × 3 = 12.'});
+add(T,3,'pg','FPB dua bilangan adalah 12 dan KPK-nya 72. Jika salah satu bilangan adalah 24, bilangan yang lain adalah …',36,{wrong:[48,18,72],hint:'Hasil kali dua bilangan = FPB × KPK.',steps:['Gunakan sifat: bilangan pertama × bilangan kedua = FPB × KPK.','24 × n = 12 × 72 = 864.','n = 864 ÷ 24 = 36.','Periksa: FPB(24, 36) = 12 dan KPK(24, 36) = 72. ✔'],explain:'Bilangan yang lain adalah 36.'});
+G(3,'pg',[64,96],[16,192,8]);
+G(3,'isian',[72,120]);
+G(3,'isian',[84,126]);
+G(3,'isian',[45,75,105]);
+G(3,'cerita',[48,64,80],null,{q:'Pak Tono memiliki 48 jeruk, 64 apel, dan 80 salak. Ia ingin membuat parsel buah dengan isi yang sama untuk setiap parsel, tanpa sisa. Berapa parsel paling banyak yang dapat dibuat?',post:['Tiap parsel berisi 3 jeruk, 4 apel, dan 5 salak.'],explain:'FPB dari 48, 64, dan 80 adalah 16, jadi paling banyak 16 parsel.',unit:'parsel'});
+G(3,'cerita',[96,72],null,{q:'Di aula ada 96 kursi merah dan 72 kursi biru. Kursi akan disusun dalam baris-baris; setiap baris hanya berisi satu warna, dan banyak kursi tiap baris sama serta sebanyak-banyaknya. Berapa baris yang terbentuk seluruhnya?',ans:96/24+72/24,hint:'Cari FPB dulu untuk banyak kursi tiap baris, lalu hitung banyak barisnya.',post:['Banyak kursi tiap baris = FPB = 24.','Baris merah: 96 ÷ 24 = 4. Baris biru: 72 ÷ 24 = 3.','Total baris: 4 + 3 = 7.'],explain:'Tiap baris berisi 24 kursi. Ada 4 baris merah dan 3 baris biru, total 7 baris.',unit:'baris'});
+}
+
+/* ---------------- MATERI 4: PERKALIAN ---------------- */
+{const T='kali';
+const M=(lv,type,a,b,wrong,o={})=>{const P=a*b;add(T,lv,type,o.q||`Hitunglah ${nf(a)} × ${nf(b)}.`,o.ans!==undefined?o.ans:P,{wrong,hint:o.hint||(b>=10?`Pecah ${nf(b)} menjadi puluhan dan satuan, lalu kalikan satu per satu.`:`Pecah ${nf(a)} menurut nilai tempatnya.`),steps:(o.pre||[]).concat(o.steps||stepsMul(a,b)).concat(o.post||[]),explain:o.explain||`${nf(a)} × ${nf(b)} = ${nf(P)}.`,unit:o.unit})};
+// Level 1
+add(T,1,'pg','4 × 3 sama artinya dengan …','4 + 4 + 4',{wrong:['4 + 3','3 + 3 + 3 + 3 + 3','4 × 4 × 4'],hint:'4 × 3 artinya ada 3 kelompok yang masing-masing berisi 4.',steps:['Perkalian adalah penjumlahan berulang.','4 × 3 berarti 4 dijumlahkan sebanyak 3 kali.','4 + 4 + 4 = 12.'],explain:'4 × 3 = 4 + 4 + 4 = 12. (3 + 3 + 3 + 3 juga bernilai 12, tetapi pilihan yang tersedia 3 + 3 + 3 + 3 + 3 = 15.)'});
+M(1,'pg',7,8,[54,48,63],{hint:'7 × 8 = 7 × 4 × 2.',steps:['7 × 4 = 28.','28 × 2 = 56.'],explain:'7 × 8 = 56.'});
+M(1,'pg',9,6,[56,45,63],{hint:'9 × 6 = 10 × 6 − 6.',steps:['10 × 6 = 60.','60 − 6 = 54.'],explain:'9 × 6 = 54.'});
+add(T,1,'pg','Sifat perkalian yang ditunjukkan oleh 5 × 7 = 7 × 5 adalah …','Komutatif',{wrong:['Asosiatif','Distributif','Identitas'],hint:'Urutan bilangan ditukar, hasilnya tetap sama.',steps:['Pada 5 × 7 = 7 × 5, urutan bilangan ditukar.','Sifat tukar-menukar disebut sifat komutatif.'],explain:'Sifat komutatif (pertukaran): a × b = b × a.'});
+M(1,'pg',12,5,[50,65,17],{hint:'12 × 5 = 10 × 5 + 2 × 5.',steps:['10 × 5 = 50.','2 × 5 = 10.','50 + 10 = 60.']});
+M(1,'isian',6,7,null,{hint:'6 × 7 = 6 × 5 + 6 × 2.',steps:['6 × 5 = 30.','6 × 2 = 12.','30 + 12 = 42.']});
+M(1,'isian',11,9);
+M(1,'isian',25,4,null,{hint:'Ingat: 4 × 25 = 100 (seperti 4 koin Rp25 = Rp100).',steps:['25 × 2 = 50.','50 × 2 = 100.'],explain:'25 × 4 = 100.'});
+M(1,'isian',12,12,null,{steps:['12 × 10 = 120.','12 × 2 = 24.','120 + 24 = 144.']});
+M(1,'cerita',6,8,null,{q:'Rina memiliki 6 kotak pensil. Setiap kotak berisi 8 pensil. Berapa banyak pensil Rina seluruhnya?',hint:'Banyak kotak × isi tiap kotak.',steps:['Ada 6 kotak, tiap kotak 8 pensil.','6 × 8 = 48.'],explain:'6 × 8 = 48 pensil.',unit:'pensil'});
+// Level 2
+M(2,'pg',24,13,[302,288,324]);
+add(T,2,'pg','Sifat perkalian yang ditunjukkan oleh (2 × 5) × 7 = 2 × (5 × 7) adalah …','Asosiatif',{wrong:['Komutatif','Distributif','Identitas'],hint:'Yang berubah adalah letak tanda kurung (pengelompokan).',steps:['Bilangan dan urutannya tetap: 2, 5, 7.','Yang berubah hanya pengelompokannya (tanda kurung).','Sifat pengelompokan disebut asosiatif. Hasil keduanya 70.'],explain:'Sifat asosiatif (pengelompokan): (a × b) × c = a × (b × c).'});
+add(T,2,'pg','Sifat perkalian yang ditunjukkan oleh 6 × (10 + 3) = 6 × 10 + 6 × 3 adalah …','Distributif',{wrong:['Komutatif','Asosiatif','Identitas'],hint:'Perkalian "disebarkan" ke setiap bilangan di dalam kurung.',steps:['6 dikalikan ke 10 dan juga ke 3.','Penyebaran perkalian terhadap penjumlahan disebut sifat distributif.','6 × 13 = 60 + 18 = 78.'],explain:'Sifat distributif (penyebaran): a × (b + c) = a × b + a × c.'});
+M(2,'pg',45,12,[450,550,530]);
+M(2,'pg',32,25,[750,825,700],{hint:'32 × 25 = 8 × 4 × 25 = 8 × 100.',steps:['Pecah 32 = 8 × 4.','4 × 25 = 100.','8 × 100 = 800.'],explain:'32 × 25 = 800.'});
+M(2,'isian',36,14);
+M(2,'isian',53,21);
+M(2,'isian',125,8,null,{hint:'125 × 8 = 1.000 (ingat 125 × 2 = 250).',steps:['125 × 2 = 250.','250 × 2 = 500.','500 × 2 = 1.000.'],explain:'125 × 8 = 1.000.'});
+M(2,'cerita',24,18,null,{q:'Sebuah gedung pertunjukan memiliki 24 baris kursi. Setiap baris berisi 18 kursi. Berapa banyak kursi seluruhnya?',explain:'24 × 18 = 432 kursi.',unit:'kursi'});
+M(2,'cerita',15,24,null,{q:'Toko kue memiliki 15 bungkus permen. Setiap bungkus berisi 24 permen. Berapa banyak permen seluruhnya?',explain:'15 × 24 = 360 permen.',unit:'permen'});
+// Level 3
+M(3,'pg',234,12,[2708,2818,2468]);
+M(3,'pg',125,32,[3500,4200,3750],{hint:'125 × 8 = 1.000, dan 32 = 8 × 4.',steps:['Pecah 32 = 8 × 4.','125 × 8 = 1.000.','1.000 × 4 = 4.000.'],explain:'125 × 32 = 4.000.'});
+M(3,'pg',48,25,[1100,1250,960],{hint:'Mengalikan dengan 25 sama dengan mengalikan 100 lalu membagi 4.',steps:['48 × 100 = 4.800.','4.800 ÷ 4 = 1.200.'],explain:'48 × 25 = 1.200.'});
+M(3,'pg',312,23,[7076,6876,7276]);
+M(3,'pg',99,15,[1500,1475,1395],{hint:'99 = 100 − 1.',steps:['99 × 15 = (100 − 1) × 15.','100 × 15 = 1.500.','1 × 15 = 15.','1.500 − 15 = 1.485.'],explain:'99 × 15 = 1.485.'});
+M(3,'isian',456,7);
+M(3,'isian',205,34);
+M(3,'isian',123,45);
+add(T,3,'cerita','Sebuah hotel memiliki 12 lantai. Setiap lantai memiliki 24 kamar, dan setiap kamar memiliki 3 lampu. Berapa banyak lampu di hotel itu seluruhnya?',12*24*3,{hint:'Hitung banyak kamar dulu, lalu kalikan dengan banyak lampu.',steps:['Banyak kamar: 12 × 24 = 288.','Banyak lampu: 288 × 3 = 864.'],explain:'12 × 24 × 3 = 864 lampu.',unit:'lampu'});
+M(3,'cerita',15000,125,null,{q:'Harga tiket masuk museum Rp15.000 per siswa. Sebanyak 125 siswa mengikuti karyawisata. Berapa rupiah biaya tiket seluruhnya? (Tulis angkanya saja)',hint:'Hitung 15 × 125 dulu, lalu tambahkan tiga angka nol.',steps:['15.000 × 125 = 15 × 125 × 1.000.','15 × 125 = 15 × 100 + 15 × 25 = 1.500 + 375 = 1.875.','1.875 × 1.000 = 1.875.000.'],explain:'Biaya tiket seluruhnya Rp1.875.000.',unit:'rupiah'});
+}
+
+/* ---------------- MATERI 5: PEMBAGIAN ---------------- */
+{const T='bagi';
+const D=(lv,type,a,b,wrong,o={})=>{const q=Math.floor(a/b),r=a%b;add(T,lv,type,o.q||`Hitunglah ${nf(a)} ÷ ${nf(b)}.`,o.ans!==undefined?o.ans:(o.choiceText?o.choiceText:q),{wrong,hint:o.hint||`Gunakan porogapit: bagi, kali, kurang, turunkan. Periksa dengan perkalian.`,steps:(o.pre||[]).concat(o.steps||stepsDiv(a,b)).concat(o.post||[]),explain:o.explain||(r?`${nf(a)} ÷ ${nf(b)} = ${nf(q)} sisa ${r}.`:`${nf(a)} ÷ ${nf(b)} = ${nf(q)}, karena ${nf(q)} × ${nf(b)} = ${nf(a)}.`),unit:o.unit})};
+// Level 1
+D(1,'pg',20,4,[4,6,16],{hint:'Bilangan berapa dikali 4 hasilnya 20?',steps:['Cari bilangan yang jika dikali 4 hasilnya 20.','4 × 5 = 20.','Jadi 20 ÷ 4 = 5.']});
+add(T,1,'pg','Hasil 15 ÷ 3 = 5 dapat diperiksa dengan …','5 × 3 = 15',{wrong:['15 × 3 = 45','15 + 3 = 18','15 − 3 = 12'],hint:'Pembagian adalah kebalikan dari perkalian.',steps:['Pembagian adalah kebalikan perkalian.','Jika 15 ÷ 3 = 5, maka 5 × 3 harus sama dengan 15.','5 × 3 = 15 ✔'],explain:'Hasil bagi × pembagi = bilangan yang dibagi: 5 × 3 = 15.'});
+D(1,'pg',56,7,[7,9,6],{steps:['Cari bilangan yang jika dikali 7 hasilnya 56.','7 × 8 = 56.','Jadi 56 ÷ 7 = 8.']});
+D(1,'pg',17,5,['3 sisa 1','4 sisa 3','2 sisa 7'],{choiceText:'3 sisa 2',hint:'Cari kelipatan 5 terbesar yang tidak lebih dari 17.',steps:['Kelipatan 5: 5, 10, 15, 20. Yang tidak lebih dari 17 adalah 15.','15 = 5 × 3, jadi hasil baginya 3.','Sisa: 17 − 15 = 2.','Periksa: 3 × 5 + 2 = 17.'],explain:'17 ÷ 5 = 3 sisa 2.'});
+D(1,'pg',72,9,[9,7,6],{steps:['Cari bilangan yang jika dikali 9 hasilnya 72.','9 × 8 = 72.','Jadi 72 ÷ 9 = 8.']});
+D(1,'isian',48,4);
+D(1,'isian',81,9,null,{steps:['9 × 9 = 81.','Jadi 81 ÷ 9 = 9.']});
+D(1,'isian',96,8);
+D(1,'isian',23,4,null,{q:'Berapakah sisa dari 23 ÷ 4?',ans:3,hint:'Cari kelipatan 4 terbesar yang tidak lebih dari 23.',steps:['Kelipatan 4 terdekat di bawah 23 adalah 20 (4 × 5).','Sisa: 23 − 20 = 3.','Periksa: 5 × 4 + 3 = 23.'],explain:'23 ÷ 4 = 5 sisa 3, jadi sisanya 3.'});
+D(1,'cerita',24,6,null,{q:'Ibu membuat 24 kue. Kue itu dibagikan sama banyak kepada 6 anak. Berapa kue yang diterima setiap anak?',hint:'Bagikan 24 kue ke 6 anak sama rata.',steps:['24 ÷ 6 = ?','6 × 4 = 24.','Jadi setiap anak mendapat 4 kue.'],explain:'24 ÷ 6 = 4 kue.',unit:'kue'});
+// Level 2
+D(2,'pg',156,12,[12,14,15]);
+D(2,'pg',144,12,[11,14,13]);
+add(T,2,'pg','Urutan langkah pembagian bersusun (porogapit) yang benar adalah …','Bagi, kali, kurang, turunkan',{wrong:['Kali, bagi, tambah, turunkan','Kurang, bagi, kali, turunkan','Turunkan, kali, bagi, kurang'],hint:'Langkah pertama adalah membagi.',steps:['Bagi: bagi angka depan dengan pembagi.','Kali: kalikan hasil bagi dengan pembagi.','Kurang: kurangkan.','Turunkan: turunkan angka berikutnya, lalu ulangi.'],explain:'Porogapit: Bagi → Kali → Kurang → Turunkan.'});
+D(2,'pg',225,15,[25,14,16]);
+D(2,'pg',100,7,['14 sisa 3','13 sisa 9','15 sisa 1'],{choiceText:'14 sisa 2'});
+D(2,'isian',252,14);
+D(2,'isian',384,16);
+D(2,'isian',195,13);
+D(2,'cerita',168,12,null,{q:'Perpustakaan memiliki 168 buku cerita baru. Buku itu disusun sama banyak di 12 rak. Berapa buku di setiap rak?',explain:'168 ÷ 12 = 14 buku.',unit:'buku'});
+D(2,'cerita',50,8,null,{q:'Sebanyak 50 siswa akan pergi berkemah naik mobil. Setiap mobil dapat memuat 8 siswa. Berapa mobil paling sedikit yang diperlukan agar semua siswa terangkut?',ans:7,hint:'Hitung 50 ÷ 8. Jika ada sisa, sisa siswa tetap butuh mobil!',post:['50 ÷ 8 = 6 sisa 2. Artinya 6 mobil penuh dan masih ada 2 siswa.','2 siswa itu butuh 1 mobil lagi: 6 + 1 = 7 mobil.'],explain:'Diperlukan 7 mobil (6 mobil penuh + 1 mobil untuk 2 siswa sisanya).',unit:'mobil'});
+// Level 3
+D(3,'pg',1728,12,[124,154,134]);
+D(3,'pg',2025,45,[35,55,405]);
+D(3,'pg',1000,23,['43 sisa 1','42 sisa 24','44 sisa 2'],{choiceText:'43 sisa 11'});
+add(T,3,'pg','Jika 864 ÷ n = 24, nilai n adalah …',864/24,{wrong:[32,34,38],hint:'Jika 864 ÷ n = 24, maka 864 ÷ 24 = n.',steps:['864 ÷ n = 24 artinya n × 24 = 864.','Maka n = 864 ÷ 24.',...stepsDiv(864,24)],explain:'n = 864 ÷ 24 = 36.'});
+D(3,'pg',3150,25,[125,130,116]);
+D(3,'isian',2592,24);
+D(3,'isian',4368,52);
+D(3,'isian',500,17,null,{q:'Berapakah sisa dari 500 ÷ 17?',ans:500%17,explain:'500 ÷ 17 = 29 sisa 7, jadi sisanya 7.'});
+D(3,'cerita',1250,30,null,{q:'Peternak mengemas 1.250 butir telur ke dalam rak. Setiap rak berisi 30 butir. Berapa rak yang terisi penuh?',post:['Rak yang penuh = hasil bagi = 41 rak (sisa 20 butir belum memenuhi satu rak).'],explain:'1.250 ÷ 30 = 41 sisa 20, jadi ada 41 rak penuh.',unit:'rak'});
+add(T,3,'cerita','Panitia membagikan 2.400 bolpoin sama banyak ke 48 kelas. Di setiap kelas, bolpoin itu dibagikan sama banyak kepada 25 siswa. Berapa bolpoin yang diterima setiap siswa?',2400/48/25,{hint:'Bagi dua kali: ke kelas dulu, lalu ke siswa.',steps:['Bolpoin tiap kelas: 2.400 ÷ 48 = 50.','Bolpoin tiap siswa: 50 ÷ 25 = 2.'],explain:'Setiap siswa menerima 2 bolpoin.',unit:'bolpoin'});
+}
+
+/* ---------------- MATERI 6: PECAHAN CAMPURAN ---------------- */
+{const T='pecahan';
+const HP='Rumus: kalikan bilangan bulat dengan penyebut, lalu tambahkan pembilang. Penyebut tetap.';
+const P=(lv,type,w,n,d,wrong,o={})=>{const N=w*d+n,g=gcd(N,d);const simp=!!o.simplest;add(T,lv,type,o.q||(simp?`Ubahlah ${MX(w,n,d)} menjadi pecahan biasa paling sederhana.`:`Ubahlah ${MX(w,n,d)} menjadi pecahan biasa.`),type==='pg'?(o.ans||F(simp?N/g:N,simp?d/g:d)):(o.ans||FA(simp?N/g:N,simp?d/g:d,simp)),{wrong,hint:o.hint||HP,steps:(o.pre||[]).concat(o.steps||stepsMixed(w,n,d,simp)).concat(o.post||[]),explain:o.explain||`${MX(w,n,d)} = ${F(N,d)}${simp&&g>1?` = ${F(N/g,d/g)}`:''}.`,unit:o.unit})};
+// Level 1
+add(T,1,'pg',`Pada pecahan ${F(3,4)}, angka 3 disebut …`,'Pembilang',{wrong:['Penyebut','Bilangan bulat','Garis pecahan'],hint:'Angka di atas garis pecahan menyatakan banyak bagian yang diambil.',steps:['Angka di atas garis disebut pembilang.','Angka di bawah garis disebut penyebut.',`Pada ${F(3,4)}, 3 ada di atas, jadi 3 adalah pembilang.`],explain:'Angka di atas garis pecahan adalah pembilang.'});
+add(T,1,'pg','Manakah yang merupakan pecahan campuran?',MX(2,1,3),{wrong:[F(5,3),F(1,3),F(3,3)],hint:'Pecahan campuran terdiri atas bilangan bulat dan pecahan.',steps:['Pecahan campuran = bilangan bulat + pecahan biasa.',`${MX(2,1,3)} terdiri atas bilangan bulat 2 dan pecahan ${F(1,3)}.`],explain:`${MX(2,1,3)} adalah pecahan campuran karena memiliki bagian bilangan bulat.`});
+P(1,'pg',1,1,2,[F(2,2),F(1,2),F(2,3)]);
+add(T,1,'pg','Manakah yang merupakan pecahan tidak murni (pembilang lebih besar daripada penyebut)?',F(7,4),{wrong:[F(3,4),F(1,2),F(2,5)],hint:'Bandingkan angka atas dan bawah.',steps:['Pecahan tidak murni: pembilang ≥ penyebut.',`${F(7,4)}: 7 > 4, jadi tidak murni.`,`${F(3,4)}, ${F(1,2)}, ${F(2,5)}: pembilang lebih kecil, jadi pecahan murni.`],explain:`${F(7,4)} adalah pecahan tidak murni karena 7 > 4.`});
+P(1,'pg',2,1,4,[F(3,4),F(8,4),F(6,4)]);
+P(1,'isian',1,2,3);
+P(1,'isian',2,1,2);
+P(1,'isian',3,1,4);
+P(1,'isian',1,3,5);
+P(1,'cerita',1,3,4,null,{q:`Ibu membuat kue sebanyak ${MX(1,3,4)} loyang. Nyatakan banyak kue itu dalam pecahan biasa.`,explain:`${MX(1,3,4)} loyang = ${F(7,4)} loyang (7 potong seperempat loyang).`,unit:'loyang'});
+// Level 2
+P(2,'pg',2,3,4,[F(9,4),F(5,4),F(23,4)]);
+P(2,'pg',3,2,5,[F(15,5),F(11,5),F(32,5)]);
+add(T,2,'pg',`Bentuk paling sederhana dari ${F(6,8)} adalah …`,F(3,4),{wrong:[F(2,4),F(6,4),F(3,8)],hint:'Bagi pembilang dan penyebut dengan FPB-nya.',steps:['FPB dari 6 dan 8 adalah 2.',`6 ÷ 2 = 3 dan 8 ÷ 2 = 4.`,`Jadi ${F(6,8)} = ${F(3,4)}.`],explain:`${F(6,8)} = ${F(3,4)}.`});
+add(T,2,'pg',`Rumus mengubah pecahan campuran ${MX('a','b','c')} menjadi pecahan biasa adalah …`,F('(a × c) + b','c'),{wrong:[F('a + b','c'),F('(a × b) + c','c'),F('(a × c) − b','c')],hint:'Kalikan bilangan bulat dengan penyebut, lalu tambahkan pembilang.',steps:['a = bilangan bulat, b = pembilang, c = penyebut.','Langkah: a × c, lalu tambah b.','Penyebut tetap c.'],explain:`${MX('a','b','c')} = ${F('(a × c) + b','c')}.`});
+add(T,2,'pg',`Pecahan ${F(17,5)} jika diubah menjadi pecahan campuran adalah …`,MX(3,2,5),{wrong:[MX(2,7,5),MX(3,1,5),MX(2,2,5)],hint:'Bagi pembilang dengan penyebut: hasil bagi jadi bilangan bulat, sisa jadi pembilang.',steps:['17 ÷ 5 = 3 sisa 2.','Hasil bagi 3 menjadi bilangan bulat.','Sisa 2 menjadi pembilang, penyebut tetap 5.',`Jadi ${F(17,5)} = ${MX(3,2,5)}.`],explain:`${F(17,5)} = ${MX(3,2,5)}. Periksa: 3 × 5 + 2 = 17.`});
+P(2,'isian',4,2,3);
+P(2,'isian',5,3,8);
+P(2,'isian',3,4,6,null,{simplest:true,hint:'Ubah dulu ke pecahan biasa, lalu sederhanakan dengan FPB.'});
+P(2,'cerita',2,2,3,null,{q:`Rani membeli gula sebanyak ${MX(2,2,3)} kg. Nyatakan berat gula itu dalam pecahan biasa.`,explain:`${MX(2,2,3)} kg = ${F(8,3)} kg.`,unit:'kg'});
+P(2,'cerita',3,1,2,null,{q:`Kakak memiliki pita sepanjang ${MX(3,1,2)} m. Pita itu dipotong-potong, masing-masing sepanjang ${F(1,2)} m. Berapa potong pita yang diperoleh?`,ans:7,hint:`Ubah ${MX(3,1,2)} menjadi pecahan biasa berpenyebut 2. Pembilangnya menunjukkan banyak potongan setengah meter.`,post:[`${F(7,2)} m artinya ada 7 bagian yang masing-masing ${F(1,2)} m.`,'Jadi diperoleh 7 potong.'],explain:`${MX(3,1,2)} = ${F(7,2)}, jadi ada 7 potong pita.`,unit:'potong'});
+// Level 3
+P(3,'pg',6,5,12,[F(72,12),F(66,12),F(71,12)]);
+P(3,'pg',2,6,8,[F(22,8),F(11,8),F(14,8)],{simplest:true,hint:'Ubah ke pecahan biasa, lalu bagi pembilang dan penyebut dengan FPB-nya.'});
+add(T,3,'pg',`Pecahan campuran yang nilainya sama dengan ${F(23,6)} adalah …`,MX(3,5,6),{wrong:[MX(3,1,6),MX(2,5,6),MX(4,1,6)],hint:'Bagi 23 dengan 6.',steps:['23 ÷ 6 = 3 sisa 5.',`Jadi ${F(23,6)} = ${MX(3,5,6)}.`,'Periksa: 3 × 6 + 5 = 23 ✔'],explain:`${F(23,6)} = ${MX(3,5,6)}.`});
+add(T,3,'pg',`Urutan pecahan ${MX(1,1,2)}, ${F(7,4)}, dan ${F(5,3)} dari yang terkecil adalah …`,`${MX(1,1,2)}, ${F(5,3)}, ${F(7,4)}`,{wrong:[`${F(7,4)}, ${F(5,3)}, ${MX(1,1,2)}`,`${F(5,3)}, ${MX(1,1,2)}, ${F(7,4)}`,`${MX(1,1,2)}, ${F(7,4)}, ${F(5,3)}`],hint:'Samakan penyebutnya. KPK dari 2, 4, dan 3 adalah 12.',steps:[`${MX(1,1,2)} = ${F(3,2)} = ${F(18,12)}.`,`${F(7,4)} = ${F(21,12)}.`,`${F(5,3)} = ${F(20,12)}.`,'Urutkan pembilangnya: 18 < 20 < 21.'],explain:`Dari terkecil: ${MX(1,1,2)}, ${F(5,3)}, ${F(7,4)}.`});
+add(T,3,'pg',`Jika ${MX(4,'b',7)} = ${F(30,7)}, nilai b adalah …`,30-4*7,{wrong:[3,4,1],hint:'Gunakan rumus: 4 × 7 + b = 30.',steps:['Rumus: bilangan bulat × penyebut + pembilang = pembilang baru.','4 × 7 + b = 30.','28 + b = 30, maka b = 2.'],explain:'b = 30 − 28 = 2.'});
+P(3,'isian',7,3,10);
+P(3,'isian',8,5,9);
+P(3,'isian',5,8,12,null,{simplest:true,hint:'Ubah ke pecahan biasa, lalu sederhanakan dengan membagi FPB pembilang dan penyebut.'});
+P(3,'cerita',2,1,4,null,{q:`Ayah membeli ${MX(2,1,4)} loyang pizza. Pizza dipotong sehingga setiap potong berukuran ${F(1,4)} loyang. Berapa potong pizza seluruhnya?`,ans:9,hint:`Ubah ${MX(2,1,4)} menjadi pecahan berpenyebut 4.`,post:[`${F(9,4)} berarti ada 9 potong berukuran ${F(1,4)}.`],explain:`${MX(2,1,4)} = ${F(9,4)}, jadi ada 9 potong pizza.`,unit:'potong'});
+add(T,3,'cerita',`Bu Ani memiliki beras ${MX(4,2,5)} kg. Ia membeli lagi ${MX(1,1,5)} kg. Berapa kg beras Bu Ani sekarang? Tulis dalam pecahan biasa.`,FA(28,5),{hint:'Ubah kedua pecahan campuran menjadi pecahan biasa, lalu jumlahkan pembilangnya (penyebutnya sudah sama).',steps:[...stepsMixed(4,2,5).slice(0,2),`${MX(4,2,5)} = ${F(22,5)}.`,`${MX(1,1,5)} = (1 × 5 + 1)/5 = ${F(6,5)}.`,`Jumlahkan: ${F(22,5)} + ${F(6,5)} = ${F(28,5)}.`],explain:`Beras Bu Ani sekarang ${F(28,5)} kg (= ${MX(5,3,5)} kg).`,unit:'kg'});
+}
+
+/* =========================================================
+   KONTEN MATERI, IKON, FLASHCARD
+   ========================================================= */
+const fmtH=h=>h.replace(/\[\[(?:([^|\]]+)\|)?([^\/\]]+)\/([^\]]+)\]\]/g,(m,w,n,d)=>w!==undefined?`<span class="mixed"><span class="w">${w}</span>${fracHTML(n,d)}</span>`:fracHTML(n,d));
+const ICONS={
+ prima:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="#6366F1"/><text x="16" y="22.5" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="inherit">7</text><circle cx="26" cy="6" r="3.5" fill="#FBBF24"/></svg>',
+ kpk:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22h26" stroke="#7C3AED" stroke-width="2.4" stroke-linecap="round"/><path d="M5 22c3-9 8-9 11 0M16 22c3-9 8-9 11 0" fill="none" stroke="#8B5CF6" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="22" r="3.4" fill="#FBBF24"/></svg>',
+ fpb:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="8.5" fill="#22C55E" fill-opacity=".35" stroke="#15803D" stroke-width="1.8"/><circle cx="20" cy="16" r="8.5" fill="#6366F1" fill-opacity=".3" stroke="#4F46E5" stroke-width="1.8"/></svg>',
+ kali:'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#F59E0B">'+[0,1,2].map(r=>[0,1,2,3].map(c=>`<circle cx="${7+c*6}" cy="${9+r*7}" r="2.5"/>`).join('')).join('')+'</g></svg>',
+ bagi:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 11h18" stroke="#0E7490" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="5.5" r="2.6" fill="#06B6D4"/><circle cx="16" cy="17" r="2.6" fill="#06B6D4"/><path d="M6 25c2-3 6-3 8 0M18 25c2-3 6-3 8 0" stroke="#0E7490" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+ pecahan:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/><path d="M16 16V3.5A12.5 12.5 0 0 1 28.5 16Z" fill="#EF4444"/><path d="M16 3.5v25M3.5 16h25" stroke="#D97706" stroke-width="1.5"/></svg>'
+};
+const TOPICS=[
+ {id:'prima',name:'Bilangan Prima',short:'Prima',desc:'Kenali bilangan yang hanya punya dua faktor, faktorisasi prima, dan pohon faktor.',diff:'Mudah–Sedang',bg:'#E0E7FF'},
+ {id:'kpk',name:'KPK',long:'Kelipatan Persekutuan Terkecil',short:'KPK',desc:'Cari kelipatan yang sama paling kecil untuk soal "bersamaan lagi".',diff:'Sedang',bg:'#EDE9FE'},
+ {id:'fpb',name:'FPB',long:'Faktor Persekutuan Terbesar',short:'FPB',desc:'Cari faktor yang sama paling besar untuk soal membagi rata.',diff:'Sedang',bg:'#DCFCE7'},
+ {id:'kali',name:'Perkalian',short:'Kali',desc:'Perkalian bersusun, sifat-sifat perkalian, dan cara cepat menghitung.',diff:'Mudah–Sulit',bg:'#FEF3C7'},
+ {id:'bagi',name:'Pembagian',short:'Bagi',desc:'Pembagian bersusun (porogapit), pembagian bersisa, dan soal cerita.',diff:'Sedang–Sulit',bg:'#CFFAFE'},
+ {id:'pecahan',name:'Pecahan Campuran ke Pecahan Biasa',short:'Pecahan',desc:'Ubah pecahan campuran menjadi pecahan biasa dan sederhanakan.',diff:'Sedang',bg:'#FEE2E2'}
+];
+const TMAP=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+
+const primeGrid=()=>{let h='<div class="nums" aria-label="Bilangan 1 sampai 100" style="max-width:420px">';for(let i=1;i<=100;i++)h+=`<button tabindex="-1" aria-hidden="true" class="${isPrime(i)?'p':'c'}" style="cursor:default">${i}</button>`;return h+'</div><p class="muted" style="margin-top:8px">Kotak biru = bilangan prima (ada 25 bilangan prima dari 1–100).</p>'};
+const treeSVG=`<svg viewBox="0 0 260 170" style="width:100%;max-width:300px" role="img" aria-label="Pohon faktor 36: 36 = 2 × 18, 18 = 2 × 9, 9 = 3 × 3"><g stroke="#94A3B8" stroke-width="2"><path d="M130 30L80 70M130 30L180 70M180 80L140 115M180 80L220 115M220 125L190 155M220 125L250 155"/></g><g font-weight="800" font-size="16" text-anchor="middle" font-family="inherit"><circle cx="130" cy="24" r="17" fill="#6366F1"/><text x="130" y="30" fill="#fff">36</text><circle cx="80" cy="78" r="15" fill="#FBBF24"/><text x="80" y="84" fill="#1E293B">2</text><circle cx="180" cy="78" r="15" fill="#E0E7FF"/><text x="180" y="84" fill="#3730A3">18</text><circle cx="140" cy="122" r="15" fill="#FBBF24"/><text x="140" y="128" fill="#1E293B">2</text><circle cx="220" cy="122" r="15" fill="#E0E7FF"/><text x="220" y="128" fill="#3730A3">9</text><circle cx="190" cy="155" r="14" fill="#FBBF24"/><text x="190" y="161" fill="#1E293B">3</text><circle cx="245" cy="155" r="14" fill="#FBBF24"/><text x="245" y="161" fill="#1E293B">3</text></g></svg>`;
+const arraySVG=(r,c,col='#F59E0B')=>{let s=`<svg viewBox="0 0 ${c*22+8} ${r*22+8}" style="width:100%;max-width:${c*26}px" role="img" aria-label="Susunan ${r} baris ${c} kolom">`;for(let i=0;i<r;i++)for(let j=0;j<c;j++)s+=`<circle cx="${15+j*22}" cy="${15+i*22}" r="8" fill="${col}"/>`;return s+'</svg>'};
+const pizzaSVG=(parts,fill,size=90)=>{const R=40,cx=45,cy=45;let s=`<svg viewBox="0 0 90 90" width="${size}" height="${size}" role="img" aria-label="${fill} dari ${parts} bagian">`;s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>`;for(let i=0;i<parts;i++){const a1=-Math.PI/2+i*2*Math.PI/parts,a2=a1+2*Math.PI/parts;const x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1),x2=cx+R*Math.cos(a2),y2=cy+R*Math.sin(a2);s+=`<path d="M${cx} ${cy}L${x1.toFixed(2)} ${y1.toFixed(2)}A${R} ${R} 0 ${parts===1?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}Z" fill="${i<fill?'#EF4444':'transparent'}" stroke="#D97706" stroke-width="1.5"/>`}if(parts===1&&fill)s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#EF4444" stroke="#D97706" stroke-width="2"/>`;return s+'</svg>'};
+
+const LEARN={
+prima:[
+ {t:'Pengertian',l:'Apa itu bilangan prima?',h:`<p><b>Bilangan prima</b> adalah bilangan asli yang tepat memiliki <b>dua faktor</b>, yaitu 1 dan bilangan itu sendiri.</p><p><b>Bilangan komposit</b> adalah bilangan asli yang memiliki <b>lebih dari dua faktor</b>.</p><div class="row"><span class="tag">Prima: 2, 3, 5, 7, 11</span><span class="tag l3">Komposit: 4, 6, 8, 9, 10</span></div>`},
+ {t:'Faktor suatu bilangan',l:'Konsep dasar',h:`<p><b>Faktor</b> adalah bilangan yang dapat membagi habis suatu bilangan. Cara mencarinya: cari pasangan perkalian.</p><div class="note">12 = 1 × 12 = 2 × 6 = 3 × 4<br>Faktor 12: <b>1, 2, 3, 4, 6, 12</b> (6 faktor → komposit)</div><div class="note" style="margin-top:8px">13 = 1 × 13 saja<br>Faktor 13: <b>1, 13</b> (2 faktor → prima)</div>`},
+ {t:'Prima vs komposit',l:'Perbedaan',h:`<div class="scroll"><table><thead><tr><th>Ciri</th><th>Prima</th><th>Komposit</th></tr></thead><tbody><tr><td>Banyak faktor</td><td>Tepat 2</td><td>Lebih dari 2</td></tr><tr><td>Contoh</td><td>5, 13, 29</td><td>6, 15, 49</td></tr><tr><td>Bisa disusun persegi panjang?</td><td>Hanya 1 baris</td><td>Bisa beberapa baris</td></tr></tbody></table></div>`},
+ {t:'Kenapa 1 dan 2 istimewa?',l:'Fakta penting',h:`<p><b>1 bukan bilangan prima</b> karena faktornya hanya satu, yaitu 1. Bilangan prima harus punya tepat dua faktor.</p><p><b>2 adalah satu-satunya bilangan prima genap.</b> Semua bilangan genap lain (4, 6, 8, …) pasti habis dibagi 2, sehingga punya faktor 1, 2, dan dirinya sendiri → lebih dari dua faktor.</p>`},
+ {t:'Bilangan prima 1–100',l:'Daftar lengkap',h:primeGrid(),wide:false},
+ {t:'Faktorisasi prima & pohon faktor',l:'Konsep lanjut',h:`<p><b>Faktorisasi prima</b> adalah menuliskan bilangan sebagai perkalian bilangan-bilangan prima. Gunakan <b>pohon faktor</b>: bagi terus sampai semua ujungnya bilangan prima.</p><div style="display:flex;justify-content:center">${treeSVG}</div><div class="formula">36 = 2 × 2 × 3 × 3 = 2² × 3²</div>`},
+ {t:'Contoh soal',l:'Apakah 17 bilangan prima?',h:`<ol class="steps"><li>Cari faktor dari 17.</li><li>Faktor 17 adalah 1 dan 17.</li><li>Karena hanya memiliki dua faktor, 17 merupakan <b>bilangan prima</b>.</li></ol>`},
+ {t:'Tips cepat',l:'Biar makin jago',h:`<div class="note tip"><ul style="margin:0;padding-left:20px"><li>Bilangan genap selain 2 pasti komposit.</li><li>Angka satuan 5 (selain 5 sendiri) pasti komposit.</li><li>Jumlah angkanya habis dibagi 3? Bilangan itu habis dibagi 3. Contoh: 87 → 8 + 7 = 15.</li><li>Untuk bilangan di bawah 100, cukup cek pembagian dengan 2, 3, 5, dan 7.</li></ul></div>`},
+ {t:'Kesalahan yang sering terjadi',l:'Hati-hati!',h:`<div class="note bad"><ul style="margin:0;padding-left:20px"><li>Menganggap semua bilangan ganjil prima. Padahal 9, 15, 21, 91 komposit.</li><li>Menganggap 1 bilangan prima.</li><li>Menulis faktorisasi prima dengan bilangan bukan prima, misalnya 24 = 4 × 6.</li></ul></div>`}
+],
+kpk:[
+ {t:'Pengertian kelipatan',l:'Konsep dasar',h:`<p><b>Kelipatan</b> suatu bilangan adalah hasil kali bilangan itu dengan 1, 2, 3, 4, dan seterusnya.</p><div class="note">Kelipatan 4: 4, 8, 12, 16, 20, 24, …<br>Kelipatan 6: 6, 12, 18, 24, 30, …</div>`},
+ {t:'Kelipatan persekutuan & KPK',l:'Pengertian',h:`<p><b>Kelipatan persekutuan</b> adalah kelipatan yang dimiliki bersama oleh dua bilangan atau lebih. Contoh: 12, 24, 36, … adalah kelipatan persekutuan 4 dan 6.</p><p><b>KPK (Kelipatan Persekutuan Terkecil)</b> adalah kelipatan persekutuan yang paling kecil.</p>`},
+ {t:'Cara 1: Daftar kelipatan',l:'Contoh: KPK dari 4 dan 6',h:`<div class="mrow" aria-label="Kelipatan 4">${[4,8,12,16,20,24].map(x=>`<span class="${x===12?'best':x===24?'common':''}">${x}</span>`).join('')}</div><div class="mrow" style="margin-top:8px" aria-label="Kelipatan 6">${[6,12,18,24].map(x=>`<span class="${x===12?'best':x===24?'common':''}">${x}</span>`).join('')}</div><ol class="steps" style="margin-top:12px"><li>Kelipatan 4: 4, 8, 12, 16, 20, 24.</li><li>Kelipatan 6: 6, 12, 18, 24.</li><li>Kelipatan persekutuan positif terkecil adalah 12.</li><li>Jadi, KPK dari 4 dan 6 adalah <b>12</b>.</li></ol>`},
+ {t:'Cara 2: Faktorisasi prima',l:'Untuk bilangan besar',h:`<p>Ambil <b>semua</b> faktor prima, pilih yang <b>pangkatnya tertinggi</b>, lalu kalikan.</p><div class="note">12 = 2² × 3<br>18 = 2 × 3²<br>KPK = 2² × 3² = 4 × 9 = <b>36</b></div><div class="formula">KPK = semua faktor prima, pangkat tertinggi</div>`},
+ {t:'KPK tiga bilangan',l:'Contoh: KPK dari 4, 6, dan 8',h:`<div class="note">4 = 2²<br>6 = 2 × 3<br>8 = 2³<br>KPK = 2³ × 3 = <b>24</b></div><p style="margin-top:8px">Periksa: 24 ÷ 4 = 6, 24 ÷ 6 = 4, 24 ÷ 8 = 3 ✔</p>`},
+ {t:'KPK dalam kehidupan sehari-hari',l:'Penerapan',h:`<p>Gunakan KPK jika soal menanyakan kapan sesuatu terjadi <b>bersamaan lagi</b>, <b>bertemu lagi</b>, atau <b>berbarengan lagi</b>.</p><div class="note">Ani les setiap 3 hari, Budi setiap 4 hari. Mereka bertemu lagi setelah KPK(3, 4) = <b>12 hari</b>.</div>`},
+ {t:'Tips cepat',l:'Biar makin jago',h:`<div class="note tip"><ul style="margin:0;padding-left:20px"><li>Jika satu bilangan adalah kelipatan bilangan lain (misal 5 dan 15), KPK-nya bilangan yang besar: 15.</li><li>Jika dua bilangan tidak punya faktor sama selain 1 (misal 4 dan 9), KPK = hasil kalinya: 36.</li><li>KPK tidak mungkin lebih kecil dari bilangan terbesarnya.</li></ul></div>`},
+ {t:'Kesalahan yang sering terjadi',l:'Hati-hati!',h:`<div class="note bad"><ul style="margin:0;padding-left:20px"><li>Langsung mengalikan dua bilangan. 4 × 6 = 24 adalah kelipatan persekutuan, tetapi bukan yang terkecil.</li><li>Memilih pangkat terendah (itu untuk FPB!).</li><li>Tertukar antara KPK dan FPB pada soal cerita.</li></ul></div>`}
+],
+fpb:[
+ {t:'Pengertian faktor & faktor persekutuan',l:'Konsep dasar',h:`<p><b>Faktor</b> adalah bilangan yang membagi habis. <b>Faktor persekutuan</b> adalah faktor yang dimiliki bersama.</p><div class="note">Faktor 12: 1, 2, 3, 4, 6, 12<br>Faktor 18: 1, 2, 3, 6, 9, 18<br>Faktor persekutuan: <b>1, 2, 3, 6</b></div>`},
+ {t:'Pengertian FPB',l:'Faktor Persekutuan Terbesar',h:`<p><b>FPB</b> adalah faktor persekutuan yang <b>paling besar</b>.</p><svg viewBox="0 0 300 150" style="width:100%;max-width:340px" role="img" aria-label="Diagram Venn faktor 12 dan 18"><circle cx="110" cy="75" r="62" fill="#6366F1" fill-opacity=".15" stroke="#6366F1" stroke-width="2"/><circle cx="190" cy="75" r="62" fill="#22C55E" fill-opacity=".15" stroke="#15803D" stroke-width="2"/><g font-weight="800" font-size="15" text-anchor="middle" font-family="inherit" fill="currentColor"><text x="75" y="60">4</text><text x="75" y="95">12</text><text x="225" y="60">9</text><text x="225" y="95">18</text><text x="150" y="50">1</text><text x="150" y="72">2</text><text x="150" y="94">3</text><text x="150" y="118" fill="#B45309" font-size="18">6</text></g><text x="60" y="14" font-size="12" font-weight="700" fill="#4F46E5">Faktor 12</text><text x="190" y="14" font-size="12" font-weight="700" fill="#15803D">Faktor 18</text></svg><p>Jadi, FPB dari 12 dan 18 adalah <b>6</b>.</p>`},
+ {t:'Cara 1: Daftar faktor',l:'Contoh: FPB dari 12 dan 18',h:`<ol class="steps"><li>Faktor 12: 1, 2, 3, 4, 6, 12.</li><li>Faktor 18: 1, 2, 3, 6, 9, 18.</li><li>Faktor persekutuan: 1, 2, 3, 6.</li><li>Faktor persekutuan terbesar adalah 6. Jadi, FPB dari 12 dan 18 adalah <b>6</b>.</li></ol>`},
+ {t:'Cara 2: Faktorisasi prima',l:'Untuk bilangan besar',h:`<p>Ambil faktor prima yang <b>sama</b> saja, pilih yang <b>pangkatnya terendah</b>, lalu kalikan.</p><div class="note">48 = 2⁴ × 3<br>72 = 2³ × 3²<br>FPB = 2³ × 3 = <b>24</b></div><div class="formula">FPB = faktor prima yang sama, pangkat terendah</div>`},
+ {t:'KPK atau FPB?',l:'Perbedaan penggunaan',h:`<div class="scroll"><table><thead><tr><th>KPK</th><th>FPB</th></tr></thead><tbody><tr><td>"bersamaan lagi", "bertemu lagi"</td><td>"dibagi sama banyak", "sebanyak-banyaknya"</td></tr><tr><td>Hasil ≥ bilangan terbesar</td><td>Hasil ≤ bilangan terkecil</td></tr><tr><td>Pangkat tertinggi</td><td>Pangkat terendah</td></tr></tbody></table></div>`},
+ {t:'FPB dalam soal cerita',l:'Penerapan',h:`<div class="note">Ada 12 apel dan 18 jeruk dibagi ke kantong sama banyak sebanyak-banyaknya.<br>FPB(12, 18) = <b>6 kantong</b>. Tiap kantong: 2 apel dan 3 jeruk.</div>`},
+ {t:'Tips cepat',l:'Biar makin jago',h:`<div class="note tip"><ul style="margin:0;padding-left:20px"><li>Jika bilangan kecil membagi habis bilangan besar (misal 9 dan 27), FPB-nya bilangan kecil: 9.</li><li>Dua bilangan prima berbeda selalu punya FPB = 1.</li><li>FPB × KPK = hasil kali dua bilangan itu.</li></ul></div>`},
+ {t:'Kesalahan yang sering terjadi',l:'Hati-hati!',h:`<div class="note bad"><ul style="margin:0;padding-left:20px"><li>Tertukar faktor dengan kelipatan.</li><li>Mengambil faktor prima yang tidak dimiliki semua bilangan.</li><li>Menjawab soal "membagi rata" dengan KPK.</li></ul></div>`}
+],
+kali:[
+ {t:'Perkalian = penjumlahan berulang',l:'Konsep dasar',h:`<p>3 × 4 artinya ada 3 kelompok, masing-masing berisi 4 benda.</p><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">${arraySVG(3,4)}<div class="formula" style="flex:1">3 × 4 = 4 + 4 + 4 = 12</div></div>`},
+ {t:'Sifat-sifat perkalian',l:'Komutatif, asosiatif, distributif',h:`<div class="scroll"><table><thead><tr><th>Sifat</th><th>Bentuk</th><th>Contoh</th></tr></thead><tbody><tr><td>Komutatif (tukar)</td><td>a × b = b × a</td><td>5 × 7 = 7 × 5</td></tr><tr><td>Asosiatif (kelompok)</td><td>(a × b) × c = a × (b × c)</td><td>(2 × 5) × 7 = 2 × (5 × 7)</td></tr><tr><td>Distributif (sebar)</td><td>a × (b + c) = a×b + a×c</td><td>6 × 13 = 6×10 + 6×3</td></tr></tbody></table></div>`},
+ {t:'Contoh: 24 × 13',l:'Cara memecah bilangan',h:`<ol class="steps"><li>24 × 10 = 240</li><li>24 × 3 = 72</li><li>240 + 72 = 312</li><li>Jadi, 24 × 13 = <b>312</b>.</li></ol>`},
+ {t:'Perkalian bersusun',l:'Untuk dua atau tiga digit',h:`<div style="display:flex;justify-content:center"><div class="longcalc" aria-label="Perkalian bersusun 24 kali 13">    24
+×   13
+──────
+    72   ← 24 × 3
+   240   ← 24 × 10
+──────
+   312</div></div><p style="margin-top:8px">Kalikan dengan satuan, lalu puluhan (geser satu tempat), kemudian jumlahkan.</p>`},
+ {t:'Tips cepat',l:'Biar makin jago',h:`<div class="note tip"><ul style="margin:0;padding-left:20px"><li>× 10, × 100: tambahkan nol di belakang.</li><li>× 5 = × 10 lalu ÷ 2. Contoh 46 × 5 = 460 ÷ 2 = 230.</li><li>× 25 = × 100 lalu ÷ 4.</li><li>× 9 = × 10 dikurangi bilangan itu. 9 × 7 = 70 − 7 = 63.</li></ul></div>`},
+ {t:'Kesalahan yang sering terjadi',l:'Hati-hati!',h:`<div class="note bad"><ul style="margin:0;padding-left:20px"><li>Lupa menggeser baris puluhan pada perkalian bersusun.</li><li>Lupa menambahkan angka simpanan.</li><li>Tertukar sifat asosiatif dan distributif.</li></ul></div>`}
+],
+bagi:[
+ {t:'Pembagian = pengelompokan',l:'Konsep dasar',h:`<p>12 ÷ 3 artinya 12 benda dibagi rata ke 3 kelompok. Setiap kelompok mendapat 4.</p><div class="objs">${[0,1,2].map(i=>`<div class="grp"><span class="who">Kelompok ${i+1}</span>${'<i class="dot b"></i>'.repeat(4)}</div>`).join('')}</div>`},
+ {t:'Hubungan perkalian dan pembagian',l:'Saling berkebalikan',h:`<div class="formula">12 × 13 = 156 ⇄ 156 ÷ 12 = 13</div><p style="margin-top:8px">Untuk memeriksa hasil pembagian, kalikan hasil bagi dengan pembaginya.</p>`},
+ {t:'Contoh: 156 ÷ 12',l:'Gunakan perkalian',h:`<ol class="steps"><li>Cari bilangan yang jika dikali 12 hasilnya 156.</li><li>12 × 13 = 156.</li><li>Maka, 156 ÷ 12 = <b>13</b>.</li></ol>`},
+ {t:'Porogapit (pembagian bersusun)',l:'Bagi → Kali → Kurang → Turunkan',h:`<div style="display:flex;justify-content:center"><div class="longcalc" aria-label="Porogapit 156 dibagi 12">      13
+   ┌─────
+12 │ 156
+     12     ← 1 × 12
+     ──
+      36    ← turunkan 6
+      36    ← 3 × 12
+      ──
+       0    ← sisa</div></div>`},
+ {t:'Pembagian dengan sisa',l:'Tidak selalu habis',h:`<p>17 ÷ 5 = 3 sisa 2, karena 3 × 5 = 15 dan 17 − 15 = 2.</p><div class="note">Sisa selalu <b>lebih kecil</b> dari pembagi.</div><p style="margin-top:8px">Pada soal cerita, perhatikan maksud sisa: kadang perlu dibulatkan ke atas (contoh: banyak mobil yang dibutuhkan).</p>`},
+ {t:'Tips cepat',l:'Biar makin jago',h:`<div class="note tip"><ul style="margin:0;padding-left:20px"><li>÷ 10: hilangkan satu nol di belakang.</li><li>÷ 5 = × 2 lalu ÷ 10. Contoh: 85 ÷ 5 = 170 ÷ 10 = 17.</li><li>Selalu periksa: hasil × pembagi + sisa = bilangan yang dibagi.</li></ul></div>`},
+ {t:'Kesalahan yang sering terjadi',l:'Hati-hati!',h:`<div class="note bad"><ul style="margin:0;padding-left:20px"><li>Lupa menulis 0 di hasil bagi saat angka yang diturunkan lebih kecil dari pembagi.</li><li>Sisa lebih besar dari pembagi (berarti hasil bagi masih bisa ditambah).</li><li>Tidak ada pembagian dengan nol!</li></ul></div>`}
+],
+pecahan:[
+ {t:'Pembilang dan penyebut',l:'Konsep dasar',h:`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${pizzaSVG(4,3)}<div><div class="formula" style="justify-content:flex-start">${fracHTML('3','4',['cln','cld'])}</div><p style="margin-top:8px"><span class="cln">Pembilang (3)</span> = banyak bagian yang diambil.<br><span class="cld">Penyebut (4)</span> = banyak bagian seluruhnya.</p></div></div>`},
+ {t:'Jenis-jenis pecahan',l:'Pecahan biasa & campuran',h:`<ul style="padding-left:20px;margin:0"><li><b>Pecahan biasa</b>: [[3/4]], [[7/4]]</li><li><b>Pecahan murni</b>: pembilang &lt; penyebut, misalnya [[3/4]]</li><li><b>Pecahan tidak murni</b>: pembilang ≥ penyebut, misalnya [[7/4]]</li><li><b>Pecahan campuran</b>: bilangan bulat + pecahan, misalnya [[1|3/4]]</li></ul><p style="margin-top:8px">[[7/4]] dan [[1|3/4]] nilainya sama!</p>`},
+ {t:'Rumus mengubah pecahan campuran',l:'Rumus utama',h:`<div class="formula"><span class="mixed"><span class="w cls">a</span>${fracHTML('b','c',['cln','cld'])}</span> = ${fracHTML('(<span class="cls">a</span> × <span class="cld">c</span>) + <span class="cln">b</span>','<span class="cld">c</span>')}</div><p style="margin-top:8px"><span class="cls">a</span> = bilangan bulat, <span class="cln">b</span> = pembilang, <span class="cld">c</span> = penyebut.</p>`},
+ {t:'Contoh: ubah [[2|3/4]]',l:'Langkah demi langkah',h:`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${pizzaSVG(4,4,70)}${pizzaSVG(4,4,70)}${pizzaSVG(4,3,70)}</div><ol class="steps"><li>Kalikan bilangan bulat dengan penyebut: 2 × 4 = 8.</li><li>Tambahkan pembilang: 8 + 3 = 11.</li><li>Penyebut tetap sama, yaitu 4.</li><li>Hasil akhir: [[11/4]].</li></ol>`},
+ {t:'Menyederhanakan pecahan',l:'Bagi dengan FPB',h:`<p>Bagi pembilang dan penyebut dengan FPB keduanya.</p><div class="formula">[[6/8]] = [[6 ÷ 2/8 ÷ 2]] = [[3/4]]</div><p style="margin-top:8px">Pecahan senilai: [[3/4]] = [[6/8]] = [[9/12]].</p>`},
+ {t:'Pecahan dalam soal cerita',l:'Penerapan',h:`<div class="note">Ibu punya [[2|1/4]] loyang kue. Tiap potong [[1/4]] loyang. Banyak potongan = pembilang dari [[9/4]] = <b>9 potong</b>.</div>`},
+ {t:'Tips cepat',l:'Biar makin jago',h:`<div class="note tip"><ul style="margin:0;padding-left:20px"><li>Ingat urutan "<b>Kali, Tambah, Tetap</b>".</li><li>Untuk membalik: bagi pembilang dengan penyebut. Hasil bagi = bilangan bulat, sisa = pembilang baru.</li><li>Periksa: [[11/4]] → 11 ÷ 4 = 2 sisa 3 → [[2|3/4]] ✔</li></ul></div>`},
+ {t:'Kesalahan yang sering terjadi',l:'Hati-hati!',h:`<div class="note bad"><ul style="margin:0;padding-left:20px"><li>Menjumlahkan bilangan bulat dengan pembilang saja: [[2|3/4]] ≠ [[5/4]].</li><li>Ikut mengubah penyebut. Penyebut tetap!</li><li>Mengalikan bilangan bulat dengan pembilang, bukan penyebut.</li></ul></div>`}
+]};
+
+const FLASH={
+prima:[['Bilangan prima','Bilangan asli yang tepat punya 2 faktor: 1 dan dirinya sendiri. Contoh: 2, 3, 5, 7, 11.'],['Bilangan komposit','Bilangan yang punya lebih dari 2 faktor. Contoh: 4, 6, 9, 15.'],['Mengapa 1 bukan prima?','Karena 1 hanya punya satu faktor, yaitu 1.'],['Prima genap satu-satunya','2 — bilangan genap lain selalu punya faktor 2 sebagai faktor tambahan.'],['Faktorisasi prima 60','60 = 2 × 2 × 3 × 5 = 2² × 3 × 5'],['Tips cek prima < 100','Cukup coba bagi dengan 2, 3, 5, dan 7.']],
+kpk:[['KPK','Kelipatan Persekutuan Terkecil: kelipatan sama yang paling kecil.'],['Rumus KPK (faktorisasi)','Ambil SEMUA faktor prima dengan pangkat TERTINGGI.'],['KPK dari 4 dan 6','12'],['Kata kunci soal KPK','"bersamaan lagi", "bertemu lagi", "berbarengan lagi"'],['KPK dua bilangan yang saling prima','Hasil kalinya. Contoh: KPK(4, 9) = 36.']],
+fpb:[['FPB','Faktor Persekutuan Terbesar: faktor sama yang paling besar.'],['Rumus FPB (faktorisasi)','Ambil faktor prima yang SAMA dengan pangkat TERENDAH.'],['FPB dari 12 dan 18','6'],['Kata kunci soal FPB','"dibagi sama banyak", "sebanyak-banyaknya", "sepanjang-panjangnya"'],['Hubungan FPB & KPK','FPB × KPK = hasil kali kedua bilangan.']],
+kali:[['Sifat komutatif','a × b = b × a. Contoh: 5 × 7 = 7 × 5.'],['Sifat asosiatif','(a × b) × c = a × (b × c).'],['Sifat distributif','a × (b + c) = a × b + a × c.'],['Cara cepat × 25','Kalikan 100, lalu bagi 4. 48 × 25 = 4.800 ÷ 4 = 1.200.'],['Cara cepat × 9','Kalikan 10, lalu kurangi bilangan itu. 9 × 8 = 80 − 8 = 72.'],['12 × 12','144']],
+bagi:[['Langkah porogapit','Bagi → Kali → Kurang → Turunkan, lalu ulangi.'],['Cara memeriksa pembagian','Hasil bagi × pembagi + sisa = bilangan yang dibagi.'],['Sisa pembagian','Selalu lebih kecil dari pembagi.'],['156 ÷ 12','13, karena 12 × 13 = 156.'],['Pembagian dengan nol','Tidak bisa! Pembagian dengan 0 tidak didefinisikan.']],
+pecahan:[['Pembilang','Angka di atas garis pecahan.'],['Penyebut','Angka di bawah garis pecahan. Tidak boleh 0.'],['Rumus pecahan campuran',`${MX('a','b','c')} = ${F('(a × c) + b','c')}`],[`${MX(2,3,4)} = ?`,F(11,4)],['Pecahan tidak murni','Pembilang ≥ penyebut, misalnya '+F(9,4)+'.'],['Menyederhanakan','Bagi pembilang dan penyebut dengan FPB-nya.']]
+};
+
+const LEVELS=[{n:1,name:'Penjelajah Angka',min:0},{n:2,name:'Pemburu Bilangan',min:300},{n:3,name:'Ahli Perhitungan',min:800},{n:4,name:'Master Matematika',min:1600},{n:5,name:'Jagoan Matematika',min:2800}];
+const BADGES=[
+ {id:'b_prima',name:'Detektif Bilangan Prima',req:'Jawab benar semua 30 soal Bilangan Prima.',c:'#6366F1'},
+ {id:'b_kpk',name:'Master KPK',req:'Jawab benar semua 30 soal KPK.',c:'#8B5CF6'},
+ {id:'b_fpb',name:'Master FPB',req:'Jawab benar semua 30 soal FPB.',c:'#22C55E'},
+ {id:'b_kali',name:'Ninja Perkalian',req:'Jawab benar semua 30 soal Perkalian.',c:'#F59E0B'},
+ {id:'b_bagi',name:'Jagoan Pembagian',req:'Jawab benar semua 30 soal Pembagian.',c:'#06B6D4'},
+ {id:'b_pecahan',name:'Ahli Pecahan',req:'Jawab benar semua 30 soal Pecahan.',c:'#EF4444'},
+ {id:'b_streak5',name:'Lima Benar Berturut-turut',req:'Jawab benar 5 soal berturut-turut pada percobaan pertama.',c:'#FBBF24'},
+ {id:'b_all',name:'Penakluk Seluruh Materi',req:'Selesaikan keenam materi.',c:'#1E293B'}
+];
+const medal=(c,locked)=>`<svg class="medal" viewBox="0 0 56 56" aria-hidden="true"><path d="M18 2h8l4 14h-8zM38 2h-8l-4 14h8z" fill="${locked?'#94A3B8':'#6366F1'}"/><circle cx="28" cy="34" r="18" fill="${c}"/><circle cx="28" cy="34" r="13" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M28 25l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9z" fill="#fff"/></svg>`;
+
+/* =========================================================
+   STATE & PENYIMPANAN (localStorage)
+   ========================================================= */
+const KEY='mathAdventure.v1';
+const DEF=()=>({v:1,name:'',nameAsked:false,xp:0,q:{},learned:{},done:{},badges:{},streak:0,bestStreak:0,history:[],best:{},review:[],last:null,session:null,exam:null,lastResult:null});
+let S=DEF();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(DEF(),JSON.parse(raw))}catch(e){S=DEF()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const QMAP=Object.fromEntries(BANK.map(q=>[q.id,q]));
+const XPL={1:10,2:20,3:30};
+const LVN={1:'Mudah',2:'Sedang',3:'Sulit'};
+const TYN={pg:'Pilihan ganda',isian:'Isian singkat',cerita:'Soal cerita'};
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const levelOf=xp=>{let L=LEVELS[0];LEVELS.forEach(l=>{if(xp>=l.min)L=l});return L};
+const nextLevel=xp=>LEVELS.find(l=>l.min>xp);
+const tq=t=>BANK.filter(q=>q.topic===t);
+const tCorrect=t=>tq(t).filter(q=>S.q[q.id]&&S.q[q.id].correct).length;
+const tTried=t=>tq(t).filter(q=>S.q[q.id]).length;
+const totalCorrect=()=>BANK.filter(q=>S.q[q.id]&&S.q[q.id].correct).length;
+const totalTried=()=>Object.keys(S.q).filter(k=>QMAP[k]).length;
+const learnedCount=()=>TOPICS.filter(t=>S.learned[t.id]||tTried(t.id)>0).length;
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const shuffle=(a,rnd=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const seeded=str=>{let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}};
+const choiceOrder=q=>shuffle(q.choices,seeded(q.id));
+const fmtTime=ms=>{const s=Math.max(0,Math.round(ms/1000));const m=Math.floor(s/60),r=s%60;return m?`${m} menit ${r} detik`:`${r} detik`};
+const clock=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- Toast, dialog, confetti ---------- */
+function toast(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3200)}
+function ask(title,body,buttons){return new Promise(res=>{const d=$('#dlg');$('#dlgT').textContent=title;$('#dlgB').innerHTML=body;const a=$('#dlgA');a.innerHTML='';buttons.forEach(b=>{const el=document.createElement('button');el.className='btn '+(b.cls||'');el.textContent=b.label;el.onclick=()=>{d.close();res(b.value)};a.appendChild(el)});d.onclose=()=>res(d.returnValue==='x'?null:undefined);d.oncancel=()=>res(null);d.showModal();const f=a.querySelector('.btn:last-child');f&&f.focus()})}
+const reduced=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(){if(reduced())return;const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#6366F1','#8B5CF6','#22C55E','#FBBF24','#EF4444','#06B6D4'];const P=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:4+Math.random()*5,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6,va:(Math.random()-.5)*.3}));let t=0;const step=()=>{x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});if(++t<170)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height)};step()}
+
+/* ---------- XP, badge ---------- */
+function gainXP(n,why){const before=levelOf(S.xp);S.xp+=n;const after=levelOf(S.xp);if(after.n>before.n)setTimeout(()=>{toast(`🎉 Naik level! Kamu sekarang <b>${after.name}</b>`);confetti()},600);return n}
+function giveBadge(id,earned){if(S.badges[id])return;S.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);if(earned)earned.push(id);toast(`🏅 Badge baru: <b>${esc(b.name)}</b>`)}
+function checkTopicDone(t,earned){if(!S.done[t]&&tCorrect(t)===tq(t).length){S.done[t]=Date.now();gainXP(50);toast(`⭐ Materi ${esc(TMAP[t].name)} selesai! Bonus +50 XP`);giveBadge('b_'+t,earned);if(TOPICS.every(x=>S.done[x.id]))giveBadge('b_all',earned)}}
+
+/* ---------- Pemeriksaan jawaban ---------- */
+function validate(q,raw){
+  if(q.choices){return raw?null:'Pilih salah satu jawaban dulu, ya.'}
+  if(q.answer.kind==='frac'){
+    const [n,d]=raw||['',''];if(String(n).trim()===''||String(d).trim()==='')return 'Isi pembilang dan penyebut dulu, ya.';
+    const N=toNum(n),D=toNum(d);if(isNaN(N)||isNaN(D))return 'Tulis pembilang dan penyebut berupa angka.';
+    if(!Number.isInteger(N)||!Number.isInteger(D))return 'Gunakan bilangan bulat untuk pembilang dan penyebut.';
+    if(D===0)return 'Penyebut tidak boleh 0. Coba lagi!';if(N<0||D<0)return 'Pecahan di sini tidak bernilai negatif. Hapus tanda minusnya.';return null}
+  if(raw===undefined||String(raw).trim()==='')return 'Isi jawabanmu dulu, ya.';
+  const v=toNum(raw);if(isNaN(v))return 'Tulis jawaban berupa angka saja (tanpa satuan).';
+  if(v<0)return 'Jawaban soal ini tidak mungkin negatif. Coba periksa lagi.';return null;
+}
+function judge(q,raw){
+  if(q.choices)return {ok:raw===q.answer};
+  if(q.answer.kind==='frac'){const N=toNum(raw[0]),D=toNum(raw[1]),A=q.answer;const eq=N*A.d===A.n*D;if(A.simplest)return {ok:eq&&gcd(N,D)===1,near:eq&&gcd(N,D)!==1};return {ok:eq}}
+  return {ok:toNum(raw)===q.answer.v};
+}
+const ansText=(q,raw)=>{if(raw===null||raw===undefined||raw==='')return '<span class="muted">(tidak dijawab)</span>';if(q.choices)return fmt(raw);if(q.answer.kind==='frac')return Array.isArray(raw)?fracHTML(esc(raw[0]),esc(raw[1])):'—';return esc(raw)+(q.unit?' '+esc(q.unit):'')};
+const keyText=q=>q.choices?fmt(q.answer):q.answer.kind==='frac'?fracHTML(q.answer.n,q.answer.d)+(q.answer.simplest?' <span class="muted">(paling sederhana)</span>':' <span class="muted">(atau pecahan senilai)</span>'):nf(q.answer.v)+(q.unit?' '+esc(q.unit):'');
+const stepsHTML=q=>`<ol class="steps">${q.steps.map(s=>`<li><span>${fmt(s)}</span></li>`).join('')}</ol>`;
+
+/* =========================================================
+   NAVIGASI & ROUTER
+   ========================================================= */
+const NAVI={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+ tool:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
+ cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
+};
+const MAINNAV=[['beranda','Beranda','home'],['materi','Materi','book'],['latihan','Latihan','pen'],['alat','Alat Bantu','tool'],['progres','Progres','chart']];
+const EXTRANAV=[['flashcard','Flashcard','cards'],['ujian','Simulasi Ujian','clock'],['pengaturan','Pengaturan','gear']];
+const SECTION={beranda:'beranda',materi:'materi',topik:'materi',latihan:'latihan',sesi:'latihan',hasil:'latihan',ulas:'latihan',campuran:'latihan',flashcard:'flashcard',ujian:'ujian',alat:'alat',progres:'progres',pengaturan:'pengaturan'};
+function drawNav(cur){
+  const a=(h,l,i,bn)=>`<a class="nav-a" href="#${h}" ${cur===h||(bn&&SECTION[cur]===h)?'aria-current="page"':''}>${NAVI[i]}<span>${l}</span></a>`;
+  $('#sideNav').innerHTML=MAINNAV.map(x=>a(x[0],x[1],x[2])).join('')+'<hr style="border:none;border-top:1px solid var(--line);margin:8px 0">'+EXTRANAV.map(x=>a(x[0],x[1],x[2])).join('');
+  $$('#sideNav a').forEach(el=>{const h=el.getAttribute('href').slice(1);if(SECTION[cur]===h)el.setAttribute('aria-current','page')});
+  const bsec={beranda:'beranda',materi:'materi',latihan:'latihan',flashcard:'latihan',ujian:'latihan',alat:'alat',progres:'progres',pengaturan:'progres'}[SECTION[cur]]||'beranda';
+  $('#bottomNav').innerHTML=MAINNAV.map(([h,l,i])=>`<a href="#${h}" ${bsec===h?'aria-current="page"':''}>${NAVI[i]}<span>${l}</span></a>`).join('');
+  const L=levelOf(S.xp),N=nextLevel(S.xp);
+  $('#sideXP').innerHTML=`<div style="display:flex;justify-content:space-between;font-weight:700"><span>Level ${L.n}</span><span>${nf(S.xp)} XP</span></div><div class="muted" style="font-size:14px;margin:2px 0 8px">${L.name}</div><div class="bar" role="progressbar" aria-label="Progres menuju level berikutnya" aria-valuenow="${N?pct(S.xp-L.min,N.min-L.min):100}" aria-valuemin="0" aria-valuemax="100"><i style="width:${N?pct(S.xp-L.min,N.min-L.min):100}%"></i></div><div class="muted" style="font-size:13px;margin-top:6px">${N?`${nf(N.min-S.xp)} XP lagi menuju ${N.name}`:'Level tertinggi tercapai!'}</div>`;
+}
+function topbar(title,back){
+  const L=levelOf(S.xp);
+  return `<div class="topbar"><div class="crumb">${back?`<button class="btn ghost sm" data-back="${back}" aria-label="Kembali">← Kembali</button>`:''}<h2 style="margin:0">${title}</h2></div><div class="chips"><span class="chip" title="Total XP">⚡ <span id="xpChip">${nf(S.xp)}</span> XP</span><span class="chip">🏆 Lv ${L.n}</span></div></div>`;
+}
+let cleanup=[];
+const onLeave=f=>cleanup.push(f);
+function route(){
+  cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
+  const h=(location.hash||'#beranda').slice(1)||'beranda';
+  let view=h.split('-')[0],arg=h.split('-').slice(1);
+  if(!VIEWS[view]){view='beranda';arg=[]}
+  const main=$('#main');
+  try{VIEWS[view](main,arg)}catch(err){console.error(err);main.innerHTML=`<div class="card empty"><h2>Ups, ada yang salah.</h2><p>Coba kembali ke beranda.</p><a class="btn" href="#beranda">Ke Beranda</a></div>`}
+  main.classList.remove('fade');void main.offsetWidth;main.classList.add('fade');
+  drawNav(view);
+  if(!['sesi','ujian','hasil','ulas'].includes(view)){S.last={hash:h,at:Date.now()};save()}
+  window.scrollTo(0,0);
+  if(!go._noFocus)main.focus({preventScroll:true});go._noFocus=false;
+}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b){e.preventDefault();go(b.dataset.back)}});
+addEventListener('hashchange',route);
+
+/* =========================================================
+   VIEW: BERANDA
+   ========================================================= */
+const VIEWS={};
+const heroArt=`<svg class="hero-art" viewBox="0 0 320 240" role="img" aria-label="Ilustrasi peta petualangan matematika"><defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#E0E7FF"/></linearGradient></defs><ellipse cx="160" cy="214" rx="140" ry="18" fill="#000" opacity=".12"/><rect x="34" y="30" width="252" height="176" rx="22" fill="url(#hg)"/><path d="M60 170 C 100 120, 130 190, 170 130 S 240 90, 262 60" fill="none" stroke="#8B5CF6" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/><g font-family="inherit" font-weight="800" text-anchor="middle"><circle cx="60" cy="170" r="20" fill="#22C55E"/><text x="60" y="177" fill="#fff" font-size="18">×</text><circle cx="122" cy="150" r="20" fill="#06B6D4"/><text x="122" y="157" fill="#fff" font-size="18">÷</text><circle cx="170" cy="130" r="20" fill="#6366F1"/><text x="170" y="137" fill="#fff" font-size="16">7</text><circle cx="218" cy="100" r="20" fill="#8B5CF6"/><text x="218" y="105" fill="#fff" font-size="12">KPK</text></g><path d="M262 60v-34" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/><path d="M262 26h32l-8 9 8 9h-32z" fill="#FBBF24"/><circle cx="262" cy="60" r="8" fill="#EF4444"/><g fill="#FBBF24"><path d="M80 66l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/></g><rect x="200" y="150" width="62" height="40" rx="10" fill="#FEE2E2"/><text x="231" y="167" text-anchor="middle" font-weight="800" font-size="13" fill="#B91C1C">3</text><path d="M221 172h20" stroke="#B91C1C" stroke-width="2"/><text x="231" y="186" text-anchor="middle" font-weight="800" font-size="13" fill="#B91C1C">4</text></svg>`;
+VIEWS.beranda=main=>{
+  const L=levelOf(S.xp),prog=pct(totalCorrect(),BANK.length);
+  const greet=S.name?`Halo, ${esc(S.name)}! 👋`:'Halo, Jagoan Matematika! 👋';
+  const resume=S.session&&!S.session.finished;
+  main.innerHTML=`
+  <section class="hero" aria-labelledby="hi">
+   <div>
+    <h1 id="hi">${greet}</h1>
+    <p>Siap menaklukkan tantangan matematika hari ini?</p>
+    <div class="hstats">
+      <div class="hstat"><b>${nf(S.xp)}</b><span>Total XP</span></div>
+      <div class="hstat"><b>Lv ${L.n}</b><span>${L.name}</span></div>
+      <div class="hstat"><b>${learnedCount()}/6</b><span>Materi dipelajari</span></div>
+      <div class="hstat"><b>${totalTried()}</b><span>Soal diselesaikan</span></div>
+    </div>
+    <div class="row">
+      <button class="btn yel" id="btnCont">▶ ${resume?'Lanjutkan Latihan':'Lanjutkan Belajar'}</button>
+      <a class="btn sec" href="#campuran">🎯 Tantangan Campuran</a>
+    </div>
+   </div>
+   <div style="display:grid;justify-items:center;gap:12px">${heroArt}
+    <div class="row" style="justify-content:center"><div class="ring" style="--p:${prog}" role="img" aria-label="Progres keseluruhan ${prog} persen"><div>${prog}%<small>progres</small></div></div><div style="max-width:150px;font-size:14px;color:#E0E7FF">${totalCorrect()} dari ${BANK.length} soal sudah kamu kuasai.</div></div>
+   </div>
+  </section>
+  ${!S.name&&!S.nameAsked?`<div class="card" style="margin-top:16px"><form id="nameForm" class="row" style="align-items:end"><div class="field" style="flex:1 1 220px"><label for="nm">Mau dipanggil apa? <span class="muted" style="font-weight:500">(opsional, cukup nama panggilan)</span></label><input id="nm" maxlength="20" autocomplete="off" placeholder="Contoh: Rafi"></div><button class="btn">Simpan</button><button type="button" class="btn ghost" id="skipName">Nanti saja</button></form></div>`:''}
+  ${S.review.length?`<div class="card" style="margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 240px"><h3 style="margin:0">🔁 Soal yang perlu diulang</h3><p class="muted" style="margin:0">Ada ${S.review.length} soal yang dulu belum tepat. Yuk, coba lagi!</p></div><button class="btn sec" id="btnRev">Ulangi Sekarang</button></div>`:''}
+  <div class="sect-title"><h2 style="margin:0">Peta Materi</h2><span class="muted">6 materi • 180 soal latihan</span></div>
+  <div class="grid g3">${TOPICS.map(topicCard).join('')}</div>`;
+  $('#btnCont').onclick=()=>{if(resume)go('sesi');else if(S.last&&S.last.hash&&!S.last.hash.startsWith('beranda'))go(S.last.hash);else{const t=TOPICS.find(t=>tCorrect(t.id)<30)||TOPICS[0];go('topik-'+t.id)}};
+  const nf_=$('#nameForm');if(nf_){nf_.onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim().slice(0,20);if(!v){$('#nm').focus();toast('Tulis nama panggilanmu dulu, atau pilih "Nanti saja".');return}S.name=v;S.nameAsked=true;save();route()};$('#skipName').onclick=()=>{S.nameAsked=true;save();route()}}
+  const br=$('#btnRev');if(br)br.onclick=()=>startSession({mode:'review'});
+};
+function topicCard(t){
+  const c=tCorrect(t.id),tr=tTried(t.id),p=pct(c,30);
+  return `<article class="card tcard"><div class="top"><div class="ico" style="background:${t.bg}">${ICONS[t.id]}</div><div><h3 style="margin:0">${t.name}</h3><span class="tag ${t.diff.includes('Sulit')?'l3':t.diff==='Sedang'?'l2':'l1'}">${t.diff}</span></div></div><p>${t.desc}</p><div><div class="meta"><span>${tr}/30 dikerjakan</span><span>${p}% dikuasai</span></div><div class="bar" style="margin-top:6px" role="progressbar" aria-label="Progres ${t.name}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div></div><a class="btn ${tr?'':'sec'}" href="#topik-${t.id}">${tr||S.learned[t.id]?'Lanjutkan':'Mulai'} ${S.done[t.id]?'✓':''}</a></article>`;
+}
+
+/* =========================================================
+   VIEW: MATERI
+   ========================================================= */
+VIEWS.materi=main=>{main.innerHTML=topbar('Materi')+`<p class="muted">Pilih materi untuk mempelajari konsep, mencoba simulasi, dan berlatih soal.</p><div class="grid g3">${TOPICS.map(topicCard).join('')}</div>`};
+VIEWS.topik=(main,arg)=>{
+  const t=TMAP[arg[0]];if(!t){go('materi');return}
+  const tab=['belajar','simulasi','latihan'].includes(arg[1])?arg[1]:'belajar';
+  if(tab==='belajar'){S.learned[t.id]=true;save()}
+  const TABS=[['belajar','📖 Pelajari Materi'],['simulasi','🎮 Simulasi Interaktif'],['latihan','✏️ Latihan Soal']];
+  main.innerHTML=topbar(esc(t.name),'materi')+`
+   <div class="thead"><div class="ico" style="background:${t.bg};width:64px;height:64px">${ICONS[t.id]}</div><div style="flex:1 1 240px"><p style="margin:0;font-size:17px">${t.long?`<b>${t.long}</b> — `:''}${t.desc}</p><div class="row" style="margin-top:6px"><span class="tag">${tCorrect(t.id)}/30 dikuasai</span>${S.best[t.id]!==undefined?`<span class="tag l1">Nilai terbaik ${S.best[t.id]}</span>`:''}</div></div></div>
+   <div class="tabs" role="tablist" aria-label="Bagian materi">${TABS.map(([k,l])=>`<button role="tab" id="tab-${k}" aria-selected="${k===tab}" aria-controls="tabpanel" tabindex="${k===tab?0:-1}" data-tab="${k}">${l}</button>`).join('')}</div>
+   <div id="tabpanel" role="tabpanel" aria-labelledby="tab-${tab}"></div>`;
+  $$('.tabs [data-tab]').forEach((b,i,all)=>{b.onclick=()=>{go._noFocus=true;go(`topik-${t.id}-${b.dataset.tab}`)};b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=all[(i+(e.key==='ArrowRight'?1:all.length-1))%all.length];n.focus();n.click()}}});
+  const P=$('#tabpanel');
+  if(tab==='belajar'){
+    P.innerHTML=`<div class="lcards">${LEARN[t.id].map((c,i)=>`<section class="card lcard ${c.wide?'wide':''}" aria-labelledby="lc${i}"><span class="lbl">${c.l}</span><h3 id="lc${i}">${fmtH(c.t)}</h3>${fmtH(c.h)}</section>`).join('')}</div>
+    <div class="card" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><h3 style="margin:0">Sudah paham?</h3><p class="muted" style="margin:0">Coba simulasinya atau langsung berlatih.</p></div><div class="row"><a class="btn sec" href="#topik-${t.id}-simulasi">🎮 Simulasi</a><a class="btn" href="#topik-${t.id}-latihan">✏️ Latihan Soal</a></div></div>`;
+  }else if(tab==='simulasi'){P.innerHTML='<div class="sim" id="simRoot"></div>';SIMS[t.id]($('#simRoot'))}
+  else{
+    const lv=[1,2,3].map(l=>{const qs=tq(t.id).filter(q=>q.level===l);return {l,n:qs.length,c:qs.filter(q=>S.q[q.id]&&S.q[q.id].correct).length}});
+    const act=S.session&&!S.session.finished&&S.session.topic===t.id;
+    P.innerHTML=`${act?`<div class="note tip" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span>Kamu punya latihan yang belum selesai (soal ${S.session.idx+1} dari ${S.session.qids.length}).</span><button class="btn sm" id="resume">Lanjutkan</button></div>`:''}
+    <div class="grid g4">${lv.map(x=>`<div class="card" style="display:flex;flex-direction:column;gap:10px"><span class="tag l${x.l}" style="align-self:flex-start">Level ${x.l} — ${LVN[x.l]}</span><div style="font-size:15px" class="muted">${x.n} soal • +${XPL[x.l]} XP per soal</div><div class="bar"><i style="width:${pct(x.c,x.n)}%"></i></div><div style="font-size:14px;font-weight:600">${x.c}/${x.n} benar</div><button class="btn" data-lv="${x.l}" style="margin-top:auto">Mulai Level ${x.l}</button></div>`).join('')}
+    <div class="card" style="display:flex;flex-direction:column;gap:10px;background:var(--soft2)"><span class="tag" style="align-self:flex-start">Semua Level</span><div class="muted" style="font-size:15px">30 soal dari mudah ke sulit</div><p style="margin:0;font-size:14px">Selesaikan semua untuk bonus <b>+50 XP</b> dan badge <b>${BADGES.find(b=>b.id==='b_'+t.id).name}</b>.</p><button class="btn sec" data-lv="0" style="margin-top:auto">Mulai 30 Soal</button></div></div>
+    <div class="card" style="margin-top:16px"><h3>Cara kerja latihan</h3><ul style="margin:0;padding-left:20px"><li>Satu soal per layar. Jika salah, kamu boleh mencoba lagi dan melihat petunjuk.</li><li>Nilai dihitung dari jawaban benar pada <b>percobaan pertama</b>.</li><li>XP tiap soal hanya didapat sekali, jadi tidak perlu terburu-buru.</li></ul></div>`;
+    $$('[data-lv]').forEach(b=>b.onclick=async()=>{if(S.session&&!S.session.finished&&!(await confirmReplace()))return;startSession({mode:'topic',topic:t.id,level:Number(b.dataset.lv)})});
+    const r=$('#resume');if(r)r.onclick=()=>go('sesi');
+  }
+};
+async function confirmReplace(){const v=await ask('Mulai latihan baru?','<p>Kamu masih punya latihan yang belum selesai. Jika memulai latihan baru, latihan lama akan diganti.</p>',[{label:'Batal',value:false,cls:'ghost'},{label:'Ya, mulai baru',value:true}]);return !!v}
+
+/* =========================================================
+   SESI LATIHAN
+   ========================================================= */
+function pickMixed(n){
+  const pools=Object.fromEntries(TOPICS.map(t=>[t.id,shuffle(tq(t.id)).sort((a,b)=>a.level-b.level).map(q=>q.id)]));
+  // ambil seimbang: tiap putaran satu soal per materi, level naik perlahan
+  const per=Math.floor(n/6),extra=n%6;const order=shuffle(TOPICS.map(t=>t.id));const out=[];
+  order.forEach((t,i)=>{const k=per+(i<extra?1:0);const pool=shuffle(tq(t)).map(q=>q.id);const byL=[1,2,3].map(l=>pool.filter(id=>QMAP[id].level===l));const pick=[];let L=0;while(pick.length<k){const arr=byL[L%3];if(arr.length)pick.push(arr.shift());L++}out.push(...pick)});
+  return shuffle(out).sort((a,b)=>QMAP[a].level-QMAP[b].level);
+}
+function startSession(o){
+  let qids=[],title='';
+  if(o.mode==='topic'){const qs=tq(o.topic).filter(q=>!o.level||q.level===o.level);qids=(o.level?shuffle(qs):qs.slice().sort((a,b)=>a.level-b.level)).map(q=>q.id);title=`${TMAP[o.topic].name}${o.level?` • Level ${o.level}`:' • Semua Level'}`}
+  else if(o.mode==='mix'){qids=pickMixed(o.n);title=`Tantangan Campuran • ${o.n} Soal`}
+  else if(o.mode==='review'){qids=S.review.slice(0,10);title='Ulangi Soal yang Belum Tepat'}
+  else if(o.mode==='retry'){qids=o.qids;title=o.title}
+  if(!qids.length){toast('Tidak ada soal untuk diulang. Hebat!');return}
+  S.session={mode:o.mode==='retry'?(o.orig||'topic'):o.mode,topic:o.topic||null,level:o.level||0,n:o.n||0,title,qids,idx:0,res:{},start:Date.now(),elapsed:0,finished:false};
+  save();go('sesi');
+}
+VIEWS.sesi=main=>{
+  const s=S.session;if(!s||s.finished){main.innerHTML=topbar('Latihan')+`<div class="card empty"><p>Belum ada latihan yang berjalan.</p><a class="btn" href="#latihan">Pilih Latihan</a></div>`;return}
+  let tick=Date.now();const flush=()=>{const n=Date.now();s.elapsed+=n-tick;tick=n};onLeave(()=>{flush();save()});
+  const q=QMAP[s.qids[s.idx]];const r=s.res[q.id]||(s.res[q.id]={first:null,ok:false,att:0,ans:null,sol:false,xp:0,hint:false});
+  const N=s.qids.length,doneN=Object.values(s.res).filter(x=>x.ok||x.sol).length;
+  const locked=r.ok||r.sol;
+  let cur=r.ans!==null&&r.ans!==undefined?r.ans:(q.answer.kind==='frac'?['','']:'');
+  const T=TMAP[q.topic];
+  main.innerHTML=`<div class="qwrap">
+   <div class="qhead"><div class="row"><span class="tag">${esc(T.name)}</span><span class="tag l${q.level}">${LVN[q.level]}</span><span class="tag" style="background:transparent;border:1px solid var(--line)">${TYN[q.type]}</span></div><span class="chip">⚡ <span id="xpChip">${nf(S.xp)}</span> XP</span></div>
+   <div class="row" style="justify-content:space-between;font-weight:700;margin-bottom:6px"><span>Soal ${s.idx+1} dari ${N}</span><span class="muted" style="font-size:14px">${esc(s.title)}</span></div>
+   <div class="bar" role="progressbar" aria-label="Progres latihan" aria-valuenow="${doneN}" aria-valuemin="0" aria-valuemax="${N}"><i style="width:${pct(doneN,N)}%"></i></div>
+   <article class="card qcard" style="margin-top:16px" id="qcard" aria-labelledby="qtext">
+     <p class="muted" style="margin:0 0 6px;font-size:14px;font-weight:700">ID ${q.id}</p>
+     <div class="qtext" id="qtext">${fmt(q.q)}</div>
+     <div id="ansArea"></div>
+     <div id="fb" aria-live="polite"></div>
+     <div class="qactions" id="acts"></div>
+   </article>
+   <div class="row" style="justify-content:space-between;margin-top:14px">
+     <button class="btn ghost sm" id="prevQ" ${s.idx===0?'disabled':''}>← Soal sebelumnya</button>
+     <button class="btn ghost sm" id="exitS">💾 Keluar dan Simpan Progres</button>
+   </div></div>`;
+  const area=$('#ansArea');
+  if(q.choices){
+    area.innerHTML=`<div class="choices" role="radiogroup" aria-labelledby="qtext">${choiceOrder(q).map((c,i)=>`<button class="choice" role="radio" aria-checked="${cur===c}" data-v="${esc(c)}" ${locked?'disabled':''}><span class="k">${'ABCD'[i]}</span><span>${fmt(c)}</span></button>`).join('')}</div>`;
+    const btns=$$('.choice');btns.forEach((b,i)=>{b.onclick=()=>{cur=b.dataset.v;btns.forEach(x=>x.setAttribute('aria-checked',x===b));};b.onkeydown=e=>{if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)){e.preventDefault();const n=btns[(i+(e.key==='ArrowDown'||e.key==='ArrowRight'?1:btns.length-1))%btns.length];n.focus();n.click()}}});
+  }else if(q.answer.kind==='frac'){
+    area.innerHTML=`<div class="ans-in"><span style="font-weight:700">Jawaban:</span><div class="fin" role="group" aria-label="Jawaban pecahan"><input id="fn" inputmode="numeric" aria-label="Pembilang" placeholder="pembilang" value="${esc(cur[0]||'')}" ${locked?'disabled':''}><hr aria-hidden="true"><input id="fd" inputmode="numeric" aria-label="Penyebut" placeholder="penyebut" value="${esc(cur[1]||'')}" ${locked?'disabled':''}></div>${q.unit?`<span class="muted" style="font-weight:700">${esc(q.unit)}</span>`:''}</div>${q.answer.simplest?'<p class="muted" style="margin-top:8px">Tulis dalam bentuk paling sederhana.</p>':'<p class="muted" style="margin-top:8px">Pecahan senilai juga dianggap benar.</p>'}`;
+  }else{
+    area.innerHTML=`<div class="ans-in"><label for="ain">Jawaban:</label><input id="ain" inputmode="numeric" autocomplete="off" value="${esc(cur)}" ${locked?'disabled':''}>${q.unit?`<span class="muted" style="font-weight:700">${esc(q.unit)}</span>`:''}</div>`;
+  }
+  const readAns=()=>q.choices?cur:q.answer.kind==='frac'?[$('#fn').value,$('#fd').value]:$('#ain').value;
+  const fb=$('#fb'),acts=$('#acts');
+  const showSolution=(kind)=>{
+    const cls=kind==='ok'?'ok':'info';
+    fb.innerHTML=`<div class="fb ${cls} ${kind==='ok'?'pop':''}">${kind==='ok'?`<h3>✅ ${['Hebat! Jawabanmu benar.','Keren! Tepat sekali.','Mantap! Kamu berhasil.','Luar biasa! Jawabanmu benar.'][q.id.length%4===0?0:(s.idx%4)]}${r.xp?` <span class="xpfly">+${r.xp} XP</span>`:''}</h3><p style="margin:0 0 10px">Yuk, lihat cara penyelesaiannya!</p>`:`<h3>📘 Pembahasan</h3><p style="margin:0 0 10px">Jawaban yang benar: <b>${keyText(q)}</b></p>`}<p style="margin:0 0 10px">${fmt(q.explain)}</p>${stepsHTML(q)}</div>`;
+  };
+  const drawActs=()=>{
+    if(r.ok||r.sol){
+      const last=s.idx===N-1;
+      acts.innerHTML=`<button class="btn ${r.ok?'ok':''}" id="nextQ">${last?'Lihat Hasil 🎉':'Soal Berikutnya →'}</button>`;
+      $('#nextQ').onclick=()=>{flush();if(last)finishSession();else{s.idx++;save();route()}};
+      $('#nextQ').focus();
+    }else{
+      acts.innerHTML=`<button class="btn yel" id="hintB">💡 Butuh Petunjuk?</button><button class="btn" id="checkB">Periksa Jawaban</button>${r.att>0?'<button class="btn sec" id="solB">📘 Lihat Pembahasan</button>':''}`;
+      $('#hintB').onclick=()=>{r.hint=true;save();const ex=$('#hintBox');if(ex){ex.focus();return}fb.insertAdjacentHTML('afterbegin',`<div class="note tip" id="hintBox" tabindex="-1" style="margin-top:16px"><b>💡 Petunjuk:</b> ${fmt(q.hint)}</div>`);$('#hintBox').focus()};
+      $('#checkB').onclick=check;
+      const sb=$('#solB');if(sb)sb.onclick=()=>{r.sol=true;flush();save();showSolution('sol');area.querySelectorAll('input,button').forEach(x=>x.disabled=true);drawActs()};
+    }
+  };
+  function check(){
+    const raw=readAns();const err=validate(q,raw);
+    if(err){fb.innerHTML=`<div class="fb no"><h3>✏️ Tunggu sebentar</h3><p style="margin:0">${err}</p></div>`;return}
+    const j=judge(q,raw);r.att++;r.ans=raw;flush();
+    const rec=S.q[q.id]||(S.q[q.id]={first:null,correct:false,xp:false,tries:0});rec.tries++;rec.last=raw;
+    if(r.first===null){r.first=j.ok;r.firstAns=raw;if(rec.first===null)rec.first=j.ok;
+      if(j.ok){S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak);if(S.streak>=5)giveBadge('b_streak5',s.badges||(s.badges=[]));S.review=S.review.filter(x=>x!==q.id)}
+      else{S.streak=0;if(!S.review.includes(q.id))S.review.push(q.id)}}
+    if(j.ok){
+      r.ok=true;rec.correct=true;
+      if(!rec.xp&&!r.sol){rec.xp=true;r.xp=gainXP(XPL[q.level]);s.xp=(s.xp||0)+r.xp}
+      checkTopicDone(q.topic,s.badges||(s.badges=[]));
+      save();showSolution('ok');$('#xpChip').textContent=nf(S.xp);drawNav('sesi');
+      area.querySelectorAll('input,button').forEach(x=>x.disabled=true);
+      if(q.choices)$$('.choice').forEach(b=>{if(b.dataset.v===q.answer){b.classList.add('right');b.insertAdjacentHTML('beforeend','<span class="mark">✔ Benar</span>')}});
+      drawActs();
+    }else{
+      save();
+      const msgs=['Hampir benar! Jangan menyerah, coba sekali lagi.','Belum tepat, tapi kamu pasti bisa! Coba perhatikan lagi.','Ayo coba lagi! Setiap kesalahan membuat kita makin pintar.','Hmm, belum pas. Periksa kembali langkahmu, ya.'];
+      fb.innerHTML=`<div class="fb no" tabindex="-1" id="fbx"><h3>🤔 ${j.near?'Nilainya sudah benar, tetapi belum paling sederhana.':msgs[(r.att-1)%msgs.length]}</h3><p style="margin:0"><b>💡 Petunjuk:</b> ${fmt(q.hint)}</p><p class="muted" style="margin:8px 0 0;font-size:14px">Ubah jawabanmu lalu tekan "Periksa Jawaban" lagi, atau lihat pembahasan.</p></div>`;
+      if(q.choices)$$('.choice').forEach(b=>{if(b.dataset.v===raw){b.classList.add('wrong');b.insertAdjacentHTML('beforeend','<span class="mark">✘ Belum tepat</span>');setTimeout(()=>{b.classList.remove('wrong');const m=b.querySelector('.mark');m&&m.remove()},1800)}});
+      drawActs();$('#fbx').focus();
+    }
+  }
+  if(r.ok)showSolution('ok');else if(r.sol)showSolution('sol');
+  if(r.ok&&q.choices)$$('.choice').forEach(b=>{if(b.dataset.v===q.answer)b.classList.add('right')});
+  drawActs();
+  area.querySelectorAll('input').forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const c=$('#checkB');c&&c.click()}}));
+  $('#prevQ').onclick=()=>{flush();s.idx--;save();route()};
+  $('#exitS').onclick=()=>{flush();save();toast('💾 Progres tersimpan. Lanjutkan kapan saja dari Beranda.');go(s.topic?`topik-${s.topic}-latihan`:'latihan')};
+};
+function finishSession(){
+  const s=S.session;s.finished=true;
+  const ids=s.qids,R=s.res;
+  const firstOk=ids.filter(id=>R[id]&&R[id].first===true).length;
+  const att=ids.reduce((a,id)=>a+(R[id]?R[id].att:0),0);
+  const okSubs=ids.filter(id=>R[id]&&R[id].ok).length;
+  const result={title:s.title,mode:s.mode,topic:s.topic,level:s.level,n:s.n,qids:ids,res:R,total:ids.length,firstOk,finalOk:okSubs,wrong:ids.length-firstOk,acc:pct(okSubs,att),xp:s.xp||0,dur:s.elapsed,badges:s.badges||[],score:pct(firstOk,ids.length),date:Date.now(),exam:false};
+  recordResult(result);S.session=null;save();go('hasil');if(result.score>=60)setTimeout(confetti,250);
+}
+function recordResult(r){
+  S.lastResult=r;
+  S.history.unshift({date:r.date,title:r.title,score:r.score,firstOk:r.firstOk,total:r.total,xp:r.xp,dur:r.dur});S.history=S.history.slice(0,50);
+  if(r.topic&&r.mode==='topic'){S.best[r.topic]=Math.max(S.best[r.topic]||0,r.score)}
+  const k=r.exam?'ujian':r.mode==='mix'?'campuran':null;if(k)S.best[k]=Math.max(S.best[k]||0,r.score);
+}
+
+/* =========================================================
+   HASIL & REVIEW
+   ========================================================= */
+VIEWS.hasil=main=>{
+  const r=S.lastResult;if(!r){main.innerHTML=topbar('Hasil Latihan')+`<div class="card empty"><p>Belum ada hasil latihan.</p><a class="btn" href="#latihan">Mulai Latihan</a></div>`;return}
+  const per={};r.qids.forEach(id=>{const q=QMAP[id];const p=per[q.topic]||(per[q.topic]={n:0,ok:0});p.n++;if(r.res[id]&&r.res[id].first)p.ok++});
+  const weak=Object.entries(per).filter(([t,p])=>pct(p.ok,p.n)<70);
+  const msg=r.score>=90?'Luar biasa! Kamu benar-benar jagoan! 🌟':r.score>=70?'Kerja bagus! Sedikit lagi menuju sempurna. 💪':r.score>=50?'Lumayan! Yuk, pelajari pembahasannya agar makin paham. 📘':'Tidak apa-apa, belajar memang butuh proses. Coba pelajari materinya lagi, ya! 🌱';
+  main.innerHTML=topbar('Hasil Latihan')+`
+  <div class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;align-items:center">
+    <div style="text-align:center"><div class="muted" style="font-weight:700">${esc(r.title)}</div><div class="score-big" aria-label="Nilai ${r.score}">${r.score}</div><div class="muted">Nilai akhir (0–100)</div><p style="margin:10px 0 0;font-weight:700">${msg}</p></div>
+    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <div class="stat"><b>${r.firstOk}/${r.total}</b><span>✔ Benar di percobaan pertama</span></div>
+      <div class="stat"><b>${r.wrong}</b><span>✘ Salah / belum tepat</span></div>
+      <div class="stat"><b>${r.acc}%</b><span>Akurasi semua percobaan</span></div>
+      <div class="stat"><b>+${r.xp}</b><span>XP diperoleh</span></div>
+      <div class="stat"><b style="font-size:20px">${fmtTime(r.dur)}</b><span>Durasi pengerjaan</span></div>
+      <div class="stat"><b>${r.exam?r.firstOk:r.finalOk}/${r.total}</b><span>${r.exam?'Benar saat dikumpulkan':'Benar setelah mencoba lagi'}</span></div>
+    </div>
+  </div>
+  ${r.badges.length?`<div class="card" style="margin-top:16px"><h3>🏅 Badge yang diperoleh</h3><div class="grid g2">${r.badges.map(id=>{const b=BADGES.find(x=>x.id===id);return `<div class="badge">${medal(b.c)}<div><b>${b.name}</b><small>${b.req}</small></div></div>`}).join('')}</div></div>`:''}
+  <div class="grid g2" style="margin-top:16px">
+   <div class="card"><h3>Ringkasan penguasaan materi</h3>${Object.entries(per).map(([t,p])=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between;font-weight:600"><span>${TMAP[t].name}</span><span>${p.ok}/${p.n} (${pct(p.ok,p.n)}%)</span></div><div class="bar" style="margin-top:4px"><i style="width:${pct(p.ok,p.n)}%;${pct(p.ok,p.n)<70?'background:var(--acc)':''}"></i></div></div>`).join('')}</div>
+   <div class="card"><h3>Rekomendasi</h3>${weak.length?`<p>Materi yang perlu dipelajari kembali:</p><div style="display:grid;gap:8px">${weak.map(([t])=>`<a class="btn sec" href="#topik-${t}">📖 ${TMAP[t].name}</a>`).join('')}</div>`:`<div class="note good">Semua materi pada latihan ini sudah dikuasai dengan baik (≥ 70%). Coba level yang lebih sulit atau Tantangan Campuran!</div>`}</div>
+  </div>
+  <div class="row" style="margin-top:18px">
+    <button class="btn" id="again">🔄 Ulangi Latihan</button>
+    <button class="btn sec" id="revWrong" ${r.wrong?'':'disabled'}>Pelajari Jawaban Salah</button>
+    <button class="btn sec" id="revAll">Lihat Semua Pembahasan</button>
+    <a class="btn ghost" href="#beranda">🏠 Kembali ke Beranda</a>
+  </div>`;
+  $('#again').onclick=()=>{if(r.exam){S.exam=null;save();go('ujian')}else startSession({mode:'retry',qids:shuffle(r.qids).sort((a,b)=>QMAP[a].level-QMAP[b].level),title:r.title,orig:r.mode,topic:r.topic})};
+  $('#revWrong').onclick=()=>{reviewFilter='salah';go('ulas')};
+  $('#revAll').onclick=()=>{reviewFilter='semua';go('ulas')};
+};
+let reviewFilter='semua';
+VIEWS.ulas=main=>{
+  const r=S.lastResult;if(!r){go('latihan');return}
+  const ids=r.qids.filter(id=>reviewFilter==='semua'||!(r.res[id]&&r.res[id].first));
+  main.innerHTML=topbar('Pembahasan','hasil')+`<div class="seg" role="group" aria-label="Filter pembahasan" style="margin-bottom:16px"><button aria-pressed="${reviewFilter==='semua'}" data-f="semua">Semua soal (${r.total})</button><button aria-pressed="${reviewFilter==='salah'}" data-f="salah">Jawaban salah (${r.wrong})</button></div>
+  ${ids.length?`<div style="display:grid;gap:14px">${ids.map(id=>{const q=QMAP[id],x=r.res[id]||{};const ok=!!x.first;const firstAns=x.firstAns!==undefined?x.firstAns:x.ans;return `<article class="card rev ${ok?'ok':'no'}"><div class="row" style="justify-content:space-between"><span class="row"><span class="tag">${TMAP[q.topic].short}</span><span class="tag l${q.level}">${LVN[q.level]}</span></span><b style="color:${ok?'var(--ok-d)':'var(--err-d)'}">${ok?'✔ Benar':'✘ Belum tepat'}</b></div><div class="qtext" style="font-size:19px;margin:10px 0">${r.qids.indexOf(id)+1}. ${fmt(q.q)}</div><div class="grid g2" style="gap:10px;margin-bottom:10px"><div class="note ${ok?'good':'bad'}"><b>Jawabanmu${!r.exam?' (percobaan pertama)':''}:</b> ${ansText(q,firstAns)}${!ok&&x.ok&&!r.exam?' <span class="muted">(benar setelah mencoba lagi)</span>':''}</div><div class="note good"><b>Jawaban benar:</b> ${keyText(q)}</div></div><p>${fmt(q.explain)}</p><details ${ok?'':'open'}><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Langkah penyelesaian</summary>${stepsHTML(q)}</details></article>`}).join('')}</div>`:`<div class="card empty"><p>🎉 Tidak ada jawaban salah. Hebat!</p></div>`}`;
+  $$('[data-f]').forEach(b=>b.onclick=()=>{reviewFilter=b.dataset.f;route()});
+};
+
+/* =========================================================
+   LATIHAN HUB & TANTANGAN CAMPURAN
+   ========================================================= */
+VIEWS.latihan=main=>{
+  const act=S.session&&!S.session.finished;
+  main.innerHTML=topbar('Latihan')+`
+  ${act?`<div class="note tip" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>Latihan belum selesai:</b> ${esc(S.session.title)} — soal ${S.session.idx+1} dari ${S.session.qids.length}</span><a class="btn sm" href="#sesi">Lanjutkan</a></div>`:''}
+  <div class="grid g2">
+   <a class="card" href="#campuran" style="text-decoration:none;color:inherit;display:flex;gap:14px;align-items:center"><div class="ico" style="background:#EDE9FE">🎯</div><div><h3 style="margin:0">Tantangan Campuran</h3><p class="muted" style="margin:0">10, 20, atau 30 soal dari enam materi.</p></div></a>
+   <a class="card" href="#ujian" style="text-decoration:none;color:inherit;display:flex;gap:14px;align-items:center"><div class="ico" style="background:#FEE2E2">⏱️</div><div><h3 style="margin:0">Simulasi Ujian</h3><p class="muted" style="margin:0">30 soal, timer opsional 45 menit.</p></div></a>
+   <a class="card" href="#flashcard" style="text-decoration:none;color:inherit;display:flex;gap:14px;align-items:center"><div class="ico" style="background:#FEF3C7">🃏</div><div><h3 style="margin:0">Mode Flashcard</h3><p class="muted" style="margin:0">Kartu bolak-balik untuk mengingat konsep.</p></div></a>
+   <button class="card" id="revBtn" style="text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;gap:14px;align-items:center" ${S.review.length?'':'disabled'}><div class="ico" style="background:#DCFCE7">🔁</div><div><h3 style="margin:0">Soal yang Perlu Diulang</h3><p class="muted" style="margin:0">${S.review.length?`${S.review.length} soal menunggumu.`:'Belum ada. Bagus!'}</p></div></button>
+  </div>
+  <div class="sect-title"><h2 style="margin:0">Latihan per Materi</h2></div>
+  <div class="grid g3">${TOPICS.map(t=>`<a class="card" href="#topik-${t.id}-latihan" style="text-decoration:none;color:inherit;display:flex;gap:12px;align-items:center"><div class="ico" style="background:${t.bg}">${ICONS[t.id]}</div><div style="flex:1"><b>${t.name}</b><div class="bar" style="margin-top:6px"><i style="width:${pct(tCorrect(t.id),30)}%"></i></div><small class="muted">${tCorrect(t.id)}/30 benar</small></div></a>`).join('')}</div>`;
+  $('#revBtn').onclick=async()=>{if(S.session&&!S.session.finished&&!(await confirmReplace()))return;startSession({mode:'review'})};
+};
+VIEWS.campuran=main=>{
+  main.innerHTML=topbar('Tantangan Campuran','latihan')+`<div class="card" style="max-width:640px"><p>Soal diambil seimbang dari keenam materi, diurutkan dari yang mudah ke sulit.</p><div class="seg" role="radiogroup" aria-label="Jumlah soal">${[10,20,30].map(n=>`<button role="radio" aria-checked="${n===10}" aria-pressed="${n===10}" data-n="${n}">${n} soal</button>`).join('')}</div><p class="muted" style="margin-top:12px" id="mixInfo"></p><button class="btn" id="mixGo" style="margin-top:8px">Mulai Tantangan 🎯</button>${S.best.campuran!==undefined?`<p class="muted" style="margin:12px 0 0">Nilai terbaikmu: <b>${S.best.campuran}</b></p>`:''}</div>`;
+  let n=10;const info=()=>{const per=Math.floor(n/6),ex=n%6;$('#mixInfo').textContent=ex?`Setiap materi mendapat ${per}–${per+1} soal.`:`Setiap materi mendapat ${per} soal.`};info();
+  $$('[data-n]').forEach(b=>b.onclick=()=>{n=Number(b.dataset.n);$$('[data-n]').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-checked',x===b)});info()});
+  $('#mixGo').onclick=async()=>{if(S.session&&!S.session.finished&&!(await confirmReplace()))return;startSession({mode:'mix',n})};
+};
+
+/* =========================================================
+   SIMULASI UJIAN
+   ========================================================= */
+let examTimer=null;
+VIEWS.ujian=main=>{
+  const E=S.exam;
+  if(!E){
+    main.innerHTML=topbar('Simulasi Ujian','latihan')+`<div class="card" style="max-width:680px"><h3>Siap ujian?</h3><ul style="padding-left:20px"><li>30 soal campuran (5 soal dari setiap materi).</li><li>Kamu bisa berpindah soal dan menandai soal yang ragu-ragu.</li><li>Pembahasan baru ditampilkan setelah jawaban dikumpulkan.</li></ul><label style="display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer"><input type="checkbox" id="useT" style="width:24px;height:24px"> Gunakan timer 45 menit</label><button class="btn" id="startE" style="margin-top:10px">Mulai Ujian ⏱️</button>${S.best.ujian!==undefined?`<p class="muted" style="margin:12px 0 0">Nilai ujian terbaik: <b>${S.best.ujian}</b></p>`:''}</div>`;
+    $('#startE').onclick=()=>{const qids=[];TOPICS.forEach(t=>{const p=shuffle(tq(t.id));const pick=[...p.filter(q=>q.level===1).slice(0,2),...p.filter(q=>q.level===2).slice(0,2),...p.filter(q=>q.level===3).slice(0,1)];qids.push(...pick.map(q=>q.id))});S.exam={qids:shuffle(qids),ans:{},flag:{},idx:0,timer:$('#useT').checked,endAt:$('#useT').checked?Date.now()+45*60000:null,start:Date.now()};save();route()};
+    return;
+  }
+  const q=QMAP[E.qids[E.idx]];const a=E.ans[q.id];
+  const answered=id=>{const v=E.ans[id];return Array.isArray(v)?String(v[0]).trim()!==''&&String(v[1]).trim()!=='':v!==undefined&&String(v).trim()!==''};
+  const nAns=E.qids.filter(answered).length;
+  main.innerHTML=topbar('Simulasi Ujian')+`
+  <div class="exgrid">
+   <div class="card qcard">
+     <div class="row" style="justify-content:space-between"><b>Soal ${E.idx+1} dari 30${E.timer?' • ⏱ <span id="eClock2">--:--</span>':''}</b><span class="row"><span class="tag">${TMAP[q.topic].short}</span><span class="tag l${q.level}">${LVN[q.level]}</span></span></div>
+     <div class="qtext" id="qtext" style="margin-top:12px">${fmt(q.q)}</div><div id="eArea"></div>
+     <div class="row" style="margin-top:18px;justify-content:space-between"><button class="btn ghost" id="ePrev" ${E.idx?'':'disabled'}>← Sebelumnya</button><button class="btn ghost" id="eFlag" aria-pressed="${!!E.flag[q.id]}">${E.flag[q.id]?'🚩 Ditandai ragu':'🏳️ Tandai ragu-ragu'}</button><button class="btn" id="eNext">${E.idx<29?'Berikutnya →':'Selesai & Periksa'}</button></div>
+   </div>
+   <aside class="card exside">
+     ${E.timer?`<div style="font-size:30px;font-weight:800;text-align:center" id="eClock" aria-live="off">--:--</div><p class="muted" style="text-align:center;margin:0 0 10px">Sisa waktu</p>`:''}
+     <div class="row" style="justify-content:space-between;font-weight:700;margin-bottom:8px"><span>Terjawab ${nAns}/30</span><span class="muted" style="font-size:14px">${30-nAns} belum</span></div>
+     <div class="qnav" aria-label="Navigasi soal">${E.qids.map((id,i)=>`<button data-i="${i}" class="${answered(id)?'done':''} ${i===E.idx?'cur':''} ${E.flag[id]?'flag':''}" aria-label="Soal ${i+1}${answered(id)?', sudah dijawab':', belum dijawab'}${E.flag[id]?', ditandai ragu':''}" ${i===E.idx?'aria-current="true"':''}>${i+1}</button>`).join('')}</div>
+     <div class="legend" style="margin-top:10px;font-size:13px"><span><i style="background:var(--soft);border-color:var(--pri)"></i>Sudah dijawab</span><span><i></i>Belum dijawab</span><span style="color:var(--err-d)">• Ragu-ragu</span></div>
+     <button class="btn warn" id="eSubmit" style="width:100%;margin-top:14px">Kumpulkan Jawaban</button>
+   </aside></div>`;
+  const area=$('#eArea');
+  if(q.choices){area.innerHTML=`<div class="choices" role="radiogroup" aria-labelledby="qtext">${choiceOrder(q).map((c,i)=>`<button class="choice" role="radio" aria-checked="${a===c}" data-v="${esc(c)}"><span class="k">${'ABCD'[i]}</span><span>${fmt(c)}</span></button>`).join('')}</div>`;$$('.choice').forEach(b=>b.onclick=()=>{E.ans[q.id]=b.dataset.v;$$('.choice').forEach(x=>x.setAttribute('aria-checked',x===b));save();refreshNav()})}
+  else if(q.answer.kind==='frac'){const v=a||['',''];area.innerHTML=`<div class="ans-in"><span style="font-weight:700">Jawaban:</span><div class="fin"><input id="fn" inputmode="numeric" aria-label="Pembilang" value="${esc(v[0])}"><hr aria-hidden="true"><input id="fd" inputmode="numeric" aria-label="Penyebut" value="${esc(v[1])}"></div>${q.unit?`<span class="muted">${esc(q.unit)}</span>`:''}</div>`;const up=()=>{E.ans[q.id]=[$('#fn').value,$('#fd').value];save();refreshNav()};$('#fn').oninput=up;$('#fd').oninput=up}
+  else{area.innerHTML=`<div class="ans-in"><label for="ain">Jawaban:</label><input id="ain" inputmode="numeric" autocomplete="off" value="${esc(a||'')}">${q.unit?`<span class="muted">${esc(q.unit)}</span>`:''}</div>`;$('#ain').oninput=e=>{E.ans[q.id]=e.target.value;save();refreshNav()}}
+  function refreshNav(){$$('.qnav button').forEach(b=>{const id=E.qids[b.dataset.i];b.classList.toggle('done',answered(id))})}
+  const goI=i=>{E.idx=i;save();route()};
+  $('#ePrev').onclick=()=>goI(E.idx-1);
+  $('#eNext').onclick=()=>{if(E.idx<29)goI(E.idx+1);else submitExam(false)};
+  $('#eFlag').onclick=()=>{E.flag[q.id]=!E.flag[q.id];save();route()};
+  $$('.qnav button').forEach(b=>b.onclick=()=>goI(Number(b.dataset.i)));
+  $('#eSubmit').onclick=()=>submitExam(false);
+  if(E.timer){const tk=()=>{const left=E.endAt-Date.now();['#eClock','#eClock2'].forEach(sel=>{const c=$(sel);if(c){c.textContent=clock(left);c.style.color=left<5*60000?'var(--err-d)':''}});if(left<=0){clearInterval(examTimer);submitExam(true)}};tk();examTimer=setInterval(tk,1000);onLeave(()=>clearInterval(examTimer))}
+};
+async function submitExam(auto){
+  const E=S.exam;if(!E)return;
+  const answered=id=>{const v=E.ans[id];return Array.isArray(v)?String(v[0]).trim()!==''&&String(v[1]).trim()!=='':v!==undefined&&String(v).trim()!==''};
+  if(!auto){const un=E.qids.filter(id=>!answered(id)).length;const v=await ask('Kumpulkan jawaban?',un?`<p>Masih ada <b>${un} soal</b> yang belum dijawab. Soal kosong dihitung belum tepat.</p>`:'<p>Semua soal sudah dijawab. Kamu yakin ingin mengumpulkan?</p>',[{label:'Periksa lagi',value:false,cls:'ghost'},{label:'Ya, kumpulkan',value:true,cls:'ok'}]);if(!v)return}
+  else toast('⏰ Waktu habis! Jawaban dikumpulkan otomatis.');
+  clearInterval(examTimer);
+  const res={};let xp=0;const earned=[];
+  E.qids.forEach(id=>{const q=QMAP[id],raw=E.ans[id];let ok=false;if(answered(id)&&!validate(q,raw))ok=judge(q,raw).ok;res[id]={first:ok,ok,att:answered(id)?1:0,ans:answered(id)?raw:null};
+    const rec=S.q[id]||(S.q[id]={first:null,correct:false,xp:false,tries:0});if(answered(id)){rec.tries++;if(rec.first===null)rec.first=ok}
+    if(ok){rec.correct=true;S.review=S.review.filter(x=>x!==id);if(!rec.xp){rec.xp=true;xp+=gainXP(XPL[q.level])}}else if(answered(id)&&!S.review.includes(id))S.review.push(id)});
+  TOPICS.forEach(t=>checkTopicDone(t.id,earned));
+  const firstOk=E.qids.filter(id=>res[id].ok).length,att=E.qids.filter(answered).length;
+  recordResult({title:'Simulasi Ujian'+(E.timer?' (45 menit)':''),mode:'exam',topic:null,qids:E.qids,res,total:30,firstOk,finalOk:firstOk,wrong:30-firstOk,acc:pct(firstOk,att),xp,dur:Date.now()-E.start,badges:earned,score:pct(firstOk,30),date:Date.now(),exam:true});
+  S.exam=null;save();go('hasil');setTimeout(confetti,250);
+}
+
+/* =========================================================
+   FLASHCARD
+   ========================================================= */
+let fcTopic='prima',fcIdx=0;
+VIEWS.flashcard=main=>{
+  const cards=FLASH[fcTopic];if(fcIdx>=cards.length)fcIdx=0;const c=cards[fcIdx];
+  main.innerHTML=topbar('Mode Flashcard','latihan')+`<div class="seg" role="group" aria-label="Pilih materi" style="margin-bottom:18px">${TOPICS.map(t=>`<button aria-pressed="${t.id===fcTopic}" data-t="${t.id}">${t.short}</button>`).join('')}</div>
+  <div class="flash" id="fc"><div class="inner" id="fcIn" role="button" tabindex="0" aria-label="Kartu ${fcIdx+1}. Tekan Enter untuk membalik."><div class="face front"><span style="font-size:14px;font-weight:700;opacity:.85">${TMAP[fcTopic].name} • Kartu ${fcIdx+1}/${cards.length}</span><h2 style="font-size:clamp(24px,4vw,32px)">${fmtH(c[0])}</h2><span style="font-size:14px;opacity:.85">Ketuk untuk membalik ↻</span></div><div class="face back" aria-live="polite"><span class="muted" style="font-size:14px;font-weight:700">Jawaban</span><div style="font-size:21px;font-weight:700;line-height:1.5">${fmtH(c[1])}</div></div></div></div>
+  <div class="row" style="justify-content:center;margin-top:18px"><button class="btn ghost" id="fcP" aria-label="Kartu sebelumnya">← Sebelumnya</button><button class="btn yel" id="fcF">↻ Balik Kartu</button><button class="btn ghost" id="fcN" aria-label="Kartu berikutnya">Berikutnya →</button></div>
+  <p class="muted" style="text-align:center;margin-top:10px;font-size:14px">Tips: gunakan tombol panah kiri/kanan dan Spasi pada keyboard.</p>`;
+  const flip=()=>$('#fc').classList.toggle('flip');
+  $('#fcIn').onclick=flip;$('#fcF').onclick=flip;$('#fcIn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+  const mv=d=>{fcIdx=(fcIdx+d+cards.length)%cards.length;go._noFocus=true;route();$('#fcIn').focus()};
+  $('#fcP').onclick=()=>mv(-1);$('#fcN').onclick=()=>mv(1);
+  const kh=e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight')mv(1);else if(e.key==='ArrowLeft')mv(-1)};document.addEventListener('keydown',kh);onLeave(()=>document.removeEventListener('keydown',kh));
+  $$('[data-t]').forEach(b=>b.onclick=()=>{fcTopic=b.dataset.t;fcIdx=0;go._noFocus=true;route()});
+};
+
+/* =========================================================
+   PROGRES & PENGATURAN
+   ========================================================= */
+VIEWS.pengaturan=main=>{VIEWS.progres(main);setTimeout(()=>{const s=$('#settings');s&&s.scrollIntoView();const n=$('#setName');n&&n.focus()},50)};
+VIEWS.progres=main=>{
+  const L=levelOf(S.xp),N=nextLevel(S.xp);
+  main.innerHTML=topbar('Progres Belajar')+`
+  <div class="grid g4">
+   <div class="stat"><b>${nf(S.xp)}</b><span>Total XP</span></div>
+   <div class="stat"><b>Lv ${L.n}</b><span>${L.name}</span></div>
+   <div class="stat"><b>${totalCorrect()}/${BANK.length}</b><span>Soal dikuasai</span></div>
+   <div class="stat"><b>${S.bestStreak}</b><span>Benar beruntun terbaik</span></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Perjalanan level</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px">${LEVELS.map(l=>`<div class="note ${S.xp>=l.min?'good':''}" style="text-align:center"><b>Level ${l.n}</b><div style="font-size:14px">${l.name}</div><small class="muted">${nf(l.min)} XP</small></div>`).join('')}</div>${N?`<p style="margin:12px 0 0" class="muted">${nf(N.min-S.xp)} XP lagi menuju <b>${N.name}</b>.</p>`:''}</div>
+  <div class="card" style="margin-top:16px"><h3>Progres per materi</h3><div class="scroll"><table><thead><tr><th>Materi</th><th>Dikerjakan</th><th>Dikuasai</th><th>Nilai terbaik</th><th>Status</th></tr></thead><tbody>${TOPICS.map(t=>`<tr><td><a href="#topik-${t.id}" style="color:inherit;font-weight:700">${t.name}</a></td><td>${tTried(t.id)}/30</td><td style="min-width:120px"><div class="bar"><i style="width:${pct(tCorrect(t.id),30)}%"></i></div><small>${tCorrect(t.id)}/30</small></td><td>${S.best[t.id]!==undefined?S.best[t.id]:'—'}</td><td>${S.done[t.id]?'✅ Selesai':tTried(t.id)?'⏳ Berjalan':'Belum mulai'}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card" style="margin-top:16px"><h3>Koleksi badge</h3><div class="grid g2">${BADGES.map(b=>{const got=S.badges[b.id];return `<div class="badge ${got?'':'locked'}">${medal(b.c,!got)}<div><b>${got?'':'🔒 '}${b.name}</b><small>${got?'Diperoleh '+new Date(got).toLocaleDateString('id-ID'):'Syarat: '+b.req}</small></div></div>`}).join('')}</div></div>
+  <div class="card" style="margin-top:16px"><h3>Riwayat latihan</h3>${S.history.length?`<div class="scroll"><table><thead><tr><th>Tanggal</th><th>Latihan</th><th>Nilai</th><th>Benar</th><th>XP</th><th>Durasi</th></tr></thead><tbody>${S.history.slice(0,15).map(h=>`<tr><td style="white-space:nowrap">${new Date(h.date).toLocaleDateString('id-ID',{day:'numeric',month:'short'})} ${new Date(h.date).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(h.title)}</td><td><b>${h.score}</b></td><td>${h.firstOk}/${h.total}</td><td>+${h.xp}</td><td style="white-space:nowrap">${fmtTime(h.dur)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Belum ada riwayat. Yuk mulai latihan pertamamu!</p>'}</div>
+  <section class="card" id="settings" style="margin-top:16px" aria-labelledby="setT"><h3 id="setT">⚙️ Pengaturan</h3>
+   <form id="nameF" class="row" style="align-items:end"><div class="field" style="flex:1 1 220px"><label for="setName">Nama panggilan (opsional)</label><input id="setName" maxlength="20" value="${esc(S.name)}" placeholder="Contoh: Rafi" autocomplete="off"></div><button class="btn">Simpan Nama</button></form>
+   <p class="muted" style="font-size:14px;margin-top:8px">Semua data hanya tersimpan di browser ini. Tidak ada data yang dikirim ke mana pun.</p>
+   <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+   <div class="row" style="justify-content:space-between"><div><b>Atur ulang progres</b><p class="muted" style="margin:0;font-size:14px">Menghapus XP, badge, riwayat, dan semua jawaban.</p></div><button class="btn warn" id="resetB">Atur Ulang Progres</button></div>
+  </section>`;
+  $('#nameF').onsubmit=e=>{e.preventDefault();S.name=$('#setName').value.trim().slice(0,20);S.nameAsked=true;save();toast(S.name?`Nama disimpan. Halo, ${esc(S.name)}!`:'Nama panggilan dihapus.');drawNav('progres')};
+  $('#resetB').onclick=async()=>{const v=await ask('Atur ulang semua progres?','<p>Semua XP, level, badge, riwayat, dan jawaban akan dihapus dan <b>tidak bisa dikembalikan</b>.</p>',[{label:'Batal',value:false,cls:'ghost'},{label:'Ya, hapus semua',value:true,cls:'warn'}]);if(v){const nm=S.name;S=DEF();S.name=nm;S.nameAsked=true;save();toast('Progres sudah diatur ulang.');go('beranda')}};
+};
+
+/* =========================================================
+   SIMULASI & KOTAK ALAT MATEMATIKA
+   ========================================================= */
+const box=(title,sub,inner)=>`<section class="card"><h3>${title}</h3>${sub?`<p class="muted">${sub}</p>`:''}${inner}</section>`;
+const numIn=(id,label,val,min,max)=>`<div class="field" style="flex:1 1 110px"><label for="${id}">${label}</label><input id="${id}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${val}"></div>`;
+const errBox=m=>`<div class="note bad" role="alert">⚠️ ${m}</div>`;
+function readInt(el,label,min,max){const raw=el.value.trim();if(raw==='')return {err:`${label} belum diisi.`};const v=Number(raw);if(!Number.isFinite(v)||!Number.isInteger(v))return {err:`${label} harus berupa bilangan bulat.`};if(v<0)return {err:`${label} tidak boleh negatif.`};if(v<min||v>max)return {err:`${label} harus antara ${nf(min)} dan ${nf(max)}.`};return {v}}
+const uid=(()=>{let i=0;return p=>p+(++i)})();
+const enter=(ids,fn)=>ids.forEach(id=>{const e=document.getElementById(id);e&&e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fn()}})});
+const listSteps=arr=>`<ol class="steps">${arr.map(s=>`<li><span>${fmt(s)}</span></li>`).join('')}</ol>`;
+
+/* ---------- Pengecek bilangan prima ---------- */
+function toolPrime(el){const a=uid('pc');el.innerHTML=box('🔍 Pengecek Bilangan Prima','Masukkan bilangan 1–10.000.',`<div class="row" style="align-items:end">${numIn(a,'Bilangan',97,1,10000)}<button class="btn" id="${a}b">Periksa</button></div><div class="out" id="${a}o" aria-live="polite" style="margin-top:14px"></div>`);
+ const run=()=>{const o=document.getElementById(a+'o');const r=readInt(document.getElementById(a),'Bilangan',1,10000);if(r.err){o.innerHTML=errBox(r.err);return}const n=r.v,f=factors(n);
+  const s=n===1?['1 hanya memiliki satu faktor, yaitu 1.','Bilangan prima harus punya tepat 2 faktor, jadi 1 bukan bilangan prima dan bukan komposit.']:stepsPrime(n).concat(f.length>2?[`Faktorisasi prima: ${nf(n)} = ${pfStr(n)}.`]:[]);
+  o.innerHTML=`<div class="big-res">${nf(n)} ${n===1?'bukan prima maupun komposit':isPrime(n)?'adalah <span style="color:var(--ok-d)">bilangan prima ✔</span>':'adalah <span style="color:var(--err-d)">bilangan komposit</span>'}</div><p class="muted">Banyak faktor: ${f.length}</p>${listSteps(s)}`};
+ document.getElementById(a+'b').onclick=run;enter([a],run);run()}
+
+/* ---------- Generator pohon faktor ---------- */
+function toolTree(el,start=60){const a=uid('ft');el.innerHTML=box('🌳 Generator Pohon Faktor','Masukkan bilangan 2–10.000. Bilangan prima ditandai kuning.',`<div class="row" style="align-items:end">${numIn(a,'Bilangan',start,2,10000)}<button class="btn" id="${a}b">Buat Pohon</button><button class="btn ghost" id="${a}s">Langkah berikutnya</button></div><div class="tree" id="${a}o" style="margin-top:14px"></div><div id="${a}t" aria-live="polite"></div>`);
+ let shown=0,depth=0,n=0;
+ const draw=()=>{const ps=pf(n);depth=ps.length;const rows=[];let x=n;ps.forEach((p,i)=>{rows.push({x,p,rest:x/p});x/=p});
+  const dx=46,dy=58,W=Math.max(240,90+depth*dx+50),H=dy*Math.max(1,depth)+60;
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="max-width:${Math.min(W*1.3,760)}px" role="img" aria-label="Pohon faktor ${n} = ${pfStr(n)}">`;
+  const node=(cx,cy,t,prime,vis)=>`<g style="opacity:${vis?1:0};transition:opacity .4s"><circle cx="${cx}" cy="${cy}" r="${String(t).length>3?22:18}" fill="${prime?'#FBBF24':'#E0E7FF'}" stroke="${prime?'#D97706':'#6366F1'}" stroke-width="2"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="${String(t).length>3?12:15}" font-weight="800" fill="#1E293B" font-family="inherit">${t}</text></g>`;
+  let cx=60,cy=30;
+  if(depth<=1){s+=node(cx,cy,n,true,true)}else{s+=node(cx,cy,n,false,true);
+   rows.forEach((r,i)=>{if(i===depth-1)return;const vis=i<shown;const lx=cx-26+((i===0)?0:0),ly=cy+dy,rx=cx+dx,ry=cy+dy;
+    s+=`<g style="opacity:${vis?1:0};transition:opacity .4s"><path d="M${cx} ${cy+18}L${cx-20} ${ly-18}M${cx} ${cy+18}L${rx} ${ry-18}" stroke="#94A3B8" stroke-width="2"/></g>`;
+    s+=node(cx-20,ly,r.p,true,vis);s+=node(rx,ry,r.rest,isPrime(r.rest),vis);cx=rx;cy=ry})}
+  s+='</svg>';document.getElementById(a+'o').innerHTML=s;
+  const done=shown>=depth-1;document.getElementById(a+'t').innerHTML=depth<=1?`<div class="note good">${nf(n)} adalah bilangan prima, jadi pohonnya hanya satu bulatan.</div>`:done?`<div class="note good"><b>Faktorisasi prima:</b> ${nf(n)} = ${ps.join(' × ')} = <b>${pfStr(n)}</b></div>`:`<p class="muted">Langkah ${shown}/${depth-1}: ${shown?`${nf(rows[shown-1].x)} = ${rows[shown-1].p} × ${nf(rows[shown-1].rest)}`:'Tekan "Langkah berikutnya" untuk memecah bilangan.'}</p>`;
+  document.getElementById(a+'s').disabled=done||depth<=1};
+ const run=()=>{const r=readInt(document.getElementById(a),'Bilangan',2,10000);if(r.err){document.getElementById(a+'o').innerHTML=errBox(r.err);document.getElementById(a+'t').innerHTML='';return}n=r.v;shown=0;draw();
+  if(!reduced()){let k=0;const tm=setInterval(()=>{if(!document.getElementById(a+'o')||shown>=depth-1||k++>20){clearInterval(tm);return}shown++;draw()},700);onLeave(()=>clearInterval(tm))}else{shown=depth;draw()}};
+ document.getElementById(a+'b').onclick=run;document.getElementById(a+'s').onclick=()=>{shown++;draw()};enter([a],run);run()}
+
+/* ---------- Kalkulator KPK ---------- */
+function toolKPK(el){const a=uid('kp');el.innerHTML=box('🔁 Kalkulator KPK','Masukkan 2 atau 3 bilangan (1–1.000). Kosongkan bilangan ketiga jika tidak dipakai.',`<div class="row" style="align-items:end">${numIn(a+'1','Bilangan 1',12,1,1000)}${numIn(a+'2','Bilangan 2',18,1,1000)}<div class="field" style="flex:1 1 110px"><label for="${a}3">Bilangan 3 (opsional)</label><input id="${a}3" type="number" inputmode="numeric" min="1" max="1000"></div><button class="btn" id="${a}b">Hitung KPK</button></div><div id="${a}o" aria-live="polite" style="margin-top:14px"></div>`);
+ const run=()=>{const o=document.getElementById(a+'o');const nums=[];for(const i of [1,2,3]){const e=document.getElementById(a+i);if(i===3&&e.value.trim()==='')continue;const r=readInt(e,'Bilangan '+i,1,1000);if(r.err){o.innerHTML=errBox(r.err);return}nums.push(r.v)}
+  const L=lcmA(nums);let vis='';if(L<=200&&L/Math.min(...nums)<=15){vis=nums.map((x,k)=>`<p style="margin:8px 0 4px;font-weight:700">Kelipatan ${x}</p><div class="mrow">${multUntil(x,L).map(m=>`<span class="${m===L?'best':nums.every(y=>m%y===0)?'common':''}">${m}</span>`).join('')}</div>`).join('')}
+  const pfm=nums.map(x=>`<div class="note" style="flex:1 1 160px">${x} = <b>${pfStr(x)}</b></div>`).join('');
+  o.innerHTML=`<div class="big-res">KPK = ${nf(L)}</div>${vis?`<div style="margin:10px 0">${vis}</div>`:''}<h4 style="margin:14px 0 8px">Faktorisasi prima</h4><div class="row">${pfm}</div><h4 style="margin:14px 0 8px">Langkah penyelesaian</h4>${listSteps(stepsKPK(nums))}`};
+ document.getElementById(a+'b').onclick=run;enter([a+'1',a+'2',a+'3'],run);run()}
+
+/* ---------- Kalkulator FPB ---------- */
+function vennSVG(x,y){const fx=factors(x),fy=factors(y),cm=fx.filter(v=>fy.includes(v)),lo=fx.filter(v=>!cm.includes(v)),ro=fy.filter(v=>!cm.includes(v)),G=gcd(x,y);
+ const rows=Math.max(Math.ceil(lo.length/2),Math.ceil(ro.length/2),cm.length,3),H=Math.max(170,rows*24+70),cy=H/2+8,R=H/2-14;
+ const place=(arr,x0,cols)=>arr.map((v,i)=>{const c=i%cols,r=Math.floor(i/cols),nr=Math.ceil(arr.length/cols);return `<text x="${x0+c*34}" y="${cy-(nr-1)*12+r*24+5}" text-anchor="middle" font-size="15" font-weight="${v===G?800:600}" fill="${v===G?'#B45309':'currentColor'}">${v}</text>`}).join('');
+ return `<svg viewBox="0 0 360 ${H}" style="width:100%;max-width:460px" role="img" aria-label="Diagram Venn faktor ${x} dan ${y}. Faktor persekutuan: ${cm.join(', ')}. FPB ${G}."><circle cx="130" cy="${cy}" r="${R}" fill="#6366F1" fill-opacity=".14" stroke="#6366F1" stroke-width="2"/><circle cx="230" cy="${cy}" r="${R}" fill="#22C55E" fill-opacity=".14" stroke="#15803D" stroke-width="2"/><text x="80" y="16" font-size="13" font-weight="800" fill="#4F46E5">Faktor ${x}</text><text x="210" y="16" font-size="13" font-weight="800" fill="#15803D">Faktor ${y}</text><g font-family="inherit">${place(lo,lo.length>1?78:95,lo.length>1?2:1)}${place(cm,180,1)}${place(ro,ro.length>1?248:265,ro.length>1?2:1)}</g></svg>`}
+function toolFPB(el){const a=uid('fp');el.innerHTML=box('🤝 Kalkulator FPB','Masukkan 2 atau 3 bilangan (1–1.000). Kosongkan bilangan ketiga jika tidak dipakai.',`<div class="row" style="align-items:end">${numIn(a+'1','Bilangan 1',12,1,1000)}${numIn(a+'2','Bilangan 2',18,1,1000)}<div class="field" style="flex:1 1 110px"><label for="${a}3">Bilangan 3 (opsional)</label><input id="${a}3" type="number" inputmode="numeric" min="1" max="1000"></div><button class="btn" id="${a}b">Hitung FPB</button></div><div id="${a}o" aria-live="polite" style="margin-top:14px"></div>`);
+ const run=()=>{const o=document.getElementById(a+'o');const nums=[];for(const i of [1,2,3]){const e=document.getElementById(a+i);if(i===3&&e.value.trim()==='')continue;const r=readInt(e,'Bilangan '+i,1,1000);if(r.err){o.innerHTML=errBox(r.err);return}nums.push(r.v)}
+  const G=gcdA(nums);o.innerHTML=`<div class="big-res">FPB = ${nf(G)}</div>${nums.length===2&&factors(nums[0]).length+factors(nums[1]).length<=36?`<div style="display:flex;justify-content:center;margin:10px 0">${vennSVG(nums[0],nums[1])}</div>`:''}<h4 style="margin:14px 0 8px">Langkah penyelesaian</h4>${listSteps(stepsFPB(nums))}`};
+ document.getElementById(a+'b').onclick=run;enter([a+'1',a+'2',a+'3'],run);run()}
+
+/* ---------- Kalkulator perkalian bersusun ---------- */
+function mulLayout(a,b){const A=String(a),B=String(b),P=a*b;const parts=B.split('').reverse().map((d,k)=>({d:Number(d),k,v:a*Number(d)*10**k})).filter(x=>true);
+ const W=Math.max(String(P).length,A.length,B.length+2,...parts.map(p=>String(p.v).length))+1;const pad=s=>' '.repeat(Math.max(0,W-s.length))+s;
+ const lines=[pad(A),'×'+pad(B).slice(1),'─'.repeat(W)];parts.forEach(p=>lines.push(pad(String(p.v))));if(parts.length>1){lines.push('─'.repeat(W));lines.push(pad(String(P)))}
+ return {lines,parts,P,single:parts.length===1}}
+function toolMul(el){const a=uid('ml');el.innerHTML=box('✖️ Kalkulator Perkalian Bersusun','Bilangan pertama 0–9.999, bilangan kedua 0–999.',`<div class="row" style="align-items:end">${numIn(a+'1','Bilangan pertama',234,0,9999)}${numIn(a+'2','Bilangan kedua',12,0,999)}<button class="btn" id="${a}b">Hitung</button><button class="btn ghost" id="${a}n">Langkah berikutnya</button></div><div id="${a}o" style="margin-top:14px"></div><div id="${a}t" aria-live="polite"></div>`);
+ let L,step=0,x,y;
+ const draw=()=>{const vis=3+Math.min(step,L.parts.length)+(step>L.parts.length&&!L.single?2:0);
+  document.getElementById(a+'o').innerHTML=`<div style="display:flex;justify-content:center"><div class="longcalc" aria-label="Perkalian bersusun ${x} kali ${y}">${L.lines.map((l,i)=>i<vis?(i===vis-1&&step>0?`<span class="hl">${l}</span>`:l):' '.repeat(l.length)).join('\n')}</div></div>`;
+  const p=L.parts[step-1];const done=step>L.parts.length||(L.single&&step>=1);
+  document.getElementById(a+'t').innerHTML=step===0?'<p class="muted" style="text-align:center">Tekan "Langkah berikutnya" untuk melihat proses satu per satu.</p>':done?`<div class="note good" style="margin-top:12px"><b>Hasil:</b> ${nf(x)} × ${nf(y)} = <b>${nf(L.P)}</b></div>${listSteps(stepsMul(x,y))}`:`<div class="note" style="margin-top:12px">Langkah ${step}: ${nf(x)} × ${p.d}${p.k?` ${'0'.repeat(p.k).length?`(nilai tempat ${nf(10**p.k)}, jadi × ${nf(p.d*10**p.k)})`:''}`:''} = <b>${nf(p.v)}</b></div>`;
+  document.getElementById(a+'n').disabled=done};
+ const run=()=>{const r1=readInt(document.getElementById(a+'1'),'Bilangan pertama',0,9999),r2=readInt(document.getElementById(a+'2'),'Bilangan kedua',0,999);const e=r1.err||r2.err;if(e){document.getElementById(a+'o').innerHTML=errBox(e);document.getElementById(a+'t').innerHTML='';return}x=r1.v;y=r2.v;L=mulLayout(x,y);step=0;draw()};
+ document.getElementById(a+'b').onclick=run;document.getElementById(a+'n').onclick=()=>{step++;draw()};enter([a+'1',a+'2'],run);run()}
+
+/* ---------- Kalkulator pembagian bersusun (porogapit) ---------- */
+function divLayout(a,b){const A=String(a),{rec,q,r}=divRecords(a,b);const pre=`${b} │ `,off=pre.length;const put=(s,end)=>' '.repeat(Math.max(0,off+end+1-s.length))+s;
+ const qc=Array(A.length).fill(' ');rec.forEach(x=>qc[x.i]=String(x.q));
+ const head=[' '.repeat(off)+qc.join(''),' '.repeat(off-2)+'┌'+'─'.repeat(A.length+1),pre+A];const chunks=[];
+ rec.forEach((x,k)=>{const c=[];if(k>0)c.push(put(String(x.cur),x.i));c.push(put(String(x.prod),x.i));c.push(put('─'.repeat(Math.max(String(x.cur).length,String(x.prod).length)),x.i));if(k===rec.length-1)c.push(put(String(x.rem),x.i));chunks.push(c)});
+ return {head,chunks,rec,q,r}}
+function toolDiv(el){const a=uid('dv');el.innerHTML=box('➗ Kalkulator Pembagian Bersusun','Bilangan yang dibagi 0–99.999, pembagi 1–99. Langkah: bagi, kali, kurang, turunkan.',`<div class="row" style="align-items:end">${numIn(a+'1','Bilangan yang dibagi',156,0,99999)}${numIn(a+'2','Pembagi',12,0,99)}<button class="btn" id="${a}b">Hitung</button><button class="btn ghost" id="${a}n">Langkah berikutnya</button></div><div id="${a}o" style="margin-top:14px"></div><div id="${a}t" aria-live="polite"></div>`);
+ let L,step=0,x,y,S2;
+ const draw=()=>{const qshown=L.rec.slice(0,step);const qc=L.head[0].split('');const off=String(y).length+3;
+  const qline=' '.repeat(off)+String(x).split('').map((c,i)=>{const r=qshown.find(z=>z.i===i);return r?String(r.q):' '}).join('');
+  const body=L.chunks.slice(0,step).map((c,k)=>c.map(l=>k===step-1?`<span class="hl">${l}</span>`:l).join('\n')).join('\n');
+  document.getElementById(a+'o').innerHTML=`<div style="display:flex;justify-content:center"><div class="longcalc" aria-label="Porogapit ${x} dibagi ${y}">${[qline,L.head[1],L.head[2]].join('\n')}${body?'\n'+body:''}</div></div>`;
+  const done=step>=L.rec.length;
+  document.getElementById(a+'t').innerHTML=step===0?'<p class="muted" style="text-align:center">Tekan "Langkah berikutnya" untuk melihat proses bagi–kali–kurang–turunkan.</p>':`<div class="note" style="margin-top:12px">${fmt(S2[step-1])}</div>${done?`<div class="note good" style="margin-top:8px"><b>Hasil:</b> ${nf(x)} ÷ ${y} = <b>${nf(L.q)}</b>${L.r?` sisa <b>${L.r}</b>`:' (tanpa sisa)'}<br>${fmt(S2[S2.length-1])}</div>`:''}`;
+  document.getElementById(a+'n').disabled=done};
+ const run=()=>{const r1=readInt(document.getElementById(a+'1'),'Bilangan yang dibagi',0,99999),r2=readInt(document.getElementById(a+'2'),'Pembagi',0,99);let e=r1.err||r2.err;if(!e&&r2.v===0)e='Pembagi tidak boleh 0. Pembagian dengan nol tidak dapat dilakukan.';if(e){document.getElementById(a+'o').innerHTML=errBox(e);document.getElementById(a+'t').innerHTML='';document.getElementById(a+'n').disabled=true;return}x=r1.v;y=r2.v;L=divLayout(x,y);S2=stepsDiv(x,y);step=0;draw()};
+ document.getElementById(a+'b').onclick=run;document.getElementById(a+'n').onclick=()=>{step++;draw()};enter([a+'1',a+'2'],run);run()}
+
+/* ---------- Konverter pecahan campuran ---------- */
+function fracVisual(w,n,d,mode,count){
+ // count: jumlah potongan yang sudah "dihitung" (animasi)
+ const N=w*d+n;let k=0,h='';
+ if(mode==='bar'){for(let i=0;i<w+(n?1:0);i++){const fill=i<w?d:n;h+=`<svg viewBox="0 0 ${d*30+4} 44" style="width:100%;max-width:${Math.min(d*30+4,420)}px;display:block;margin-bottom:6px" role="img" aria-label="${i<w?'satu utuh':F(n,d)}">`;for(let j=0;j<d;j++){const on=j<fill;const idx=on?++k:0;h+=`<rect x="${2+j*30}" y="2" width="28" height="40" rx="5" fill="${on?(count&&idx<=count?'#8B5CF6':i<w?'#6366F1':'#0E7490'):'#F1F5F9'}" stroke="#475569" stroke-width="1.2"/>${on&&count&&idx<=count?`<text x="${16+j*30}" y="27" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${idx}</text>`:''}`}h+='</svg>'}return h}
+ for(let i=0;i<w+(n?1:0);i++){const fill=i<w?d:n;const R=40,cx=45,cy=45;h+=`<svg viewBox="0 0 90 90" width="96" height="96" role="img" aria-label="${i<w?'satu utuh':n+' dari '+d+' bagian'}">`;h+=`<circle cx="45" cy="45" r="${R}" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>`;
+  for(let j=0;j<d;j++){const a1=-Math.PI/2+j*2*Math.PI/d,a2=a1+2*Math.PI/d,on=j<fill;const idx=on?++k:0;const col=on?(count&&idx<=count?'#8B5CF6':i<w?'#6366F1':'#0E7490'):'transparent';
+   if(d===1){h+=`<circle cx="45" cy="45" r="${R}" fill="${col}" stroke="#475569" stroke-width="1.5"/>`}else{h+=`<path d="M45 45L${(cx+R*Math.cos(a1)).toFixed(2)} ${(cy+R*Math.sin(a1)).toFixed(2)}A${R} ${R} 0 0 1 ${(cx+R*Math.cos(a2)).toFixed(2)} ${(cy+R*Math.sin(a2)).toFixed(2)}Z" fill="${col}" stroke="#475569" stroke-width="1.2"/>`}
+   if(on&&count&&idx<=count&&d<=12){const am=(a1+a2)/2;h+=`<text x="${(45+R*.62*Math.cos(am)).toFixed(1)}" y="${(49+R*.62*Math.sin(am)).toFixed(1)}" text-anchor="middle" font-size="${d>8?9:12}" font-weight="800" fill="#fff">${idx}</text>`}}
+  h+='</svg>'}return `<div class="objs" style="align-items:center">${h}</div>`}
+function toolFrac(el,opts={}){const a=uid('fr');el.innerHTML=box(opts.title||'🍕 Konverter Pecahan Campuran',opts.sub||'Ubah bilangan bulat, pembilang, dan penyebut. Gambar akan menyesuaikan otomatis.',`
+ <div class="row" style="align-items:end"><div class="field" style="flex:1 1 100px"><label for="${a}w"><span class="cls">Bilangan bulat</span></label><input id="${a}w" type="number" inputmode="numeric" min="0" max="20" value="2"></div><div class="field" style="flex:1 1 100px"><label for="${a}n"><span class="cln">Pembilang</span></label><input id="${a}n" type="number" inputmode="numeric" min="0" max="99" value="3"></div><div class="field" style="flex:1 1 100px"><label for="${a}d"><span class="cld">Penyebut</span></label><input id="${a}d" type="number" inputmode="numeric" min="1" max="99" value="4"></div></div>
+ <div class="row" style="margin-top:12px"><div class="seg" role="group" aria-label="Bentuk gambar"><button aria-pressed="true" data-m="pie">Lingkaran (pizza)</button><button aria-pressed="false" data-m="bar">Batang</button></div><button class="btn yel sm" id="${a}a">▶ Animasikan pecahan</button></div>
+ <div id="${a}o" aria-live="polite" style="margin-top:14px"></div>`);
+ let mode='pie',timer=null;const g=id=>document.getElementById(a+id);
+ const read=()=>{const w=readInt(g('w'),'Bilangan bulat',0,20),n=readInt(g('n'),'Pembilang',0,99),d=readInt(g('d'),'Penyebut',0,99);let e=w.err||n.err||d.err;if(!e&&d.v===0)e='Penyebut tidak boleh 0.';if(!e&&n.v>=d.v)e='Pada pecahan campuran, pembilang harus lebih kecil dari penyebut.';if(e)return {e};return {w:w.v,n:n.v,d:d.v}};
+ const draw=(count)=>{const r=read();const o=g('o');if(r.e){o.innerHTML=errBox(r.e);return}const {w,n,d}=r,N=w*d+n,G=gcd(N,d);
+  const canDraw=d<=16&&w<=6;
+  o.innerHTML=`<div class="formula" style="font-size:26px"><span class="mixed"><span class="w cls">${w}</span>${fracHTML(n,d,['cln','cld'])}</span> = ${fracHTML(`(<span class="cls">${w}</span> × <span class="cld">${d}</span>) + <span class="cln">${n}</span>`,`<span class="cld">${d}</span>`)} = ${fracHTML(N,d)}${G>1&&N?` = ${fracHTML(N/G,d/G)}`:''}</div>
+  ${canDraw?`<div style="margin-top:12px">${fracVisual(w,n,d,mode,count)}</div><div class="legend" style="margin-top:6px"><span><i style="background:#6366F1"></i>Bagian utuh (${w} × ${d} = ${w*d} potong)</span><span><i style="background:#0E7490"></i>Bagian pecahan (${n} potong)</span>${count?`<span><i style="background:#8B5CF6"></i>Sudah dihitung: ${Math.min(count,N)} dari ${N}</span>`:''}</div>`:'<p class="muted">Gambar ditampilkan untuk bilangan bulat ≤ 6 dan penyebut ≤ 16.</p>'}
+  <h4 style="margin:14px 0 8px">Langkah penyelesaian</h4>${listSteps(stepsMixed(w,n,d,true))}${N%d===0&&N?`<div class="note good" style="margin-top:8px">${fracHTML(N,d)} sama dengan bilangan bulat ${N/d}.</div>`:''}`};
+ ['w','n','d'].forEach(k=>g(k).addEventListener('input',()=>{clearInterval(timer);draw(0)}));
+ el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;el.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw(0)});
+ g('a').onclick=()=>{clearInterval(timer);const r=read();if(r.e){draw(0);return}const N=r.w*r.d+r.n;if(reduced()||N>120){draw(N);return}let c=0;timer=setInterval(()=>{if(!g('o')){clearInterval(timer);return}c++;draw(c);if(c>=N)clearInterval(timer)},Math.max(120,1600/N));onLeave(()=>clearInterval(timer))};
+ draw(0)}
+
+/* =========================================================
+   SIMULASI PER MATERI
+   ========================================================= */
+const SIMS={};
+SIMS.prima=root=>{
+ root.innerHTML=`<section class="card"><h3>🔢 Tabel Angka 1–100</h3><p class="muted">Tekan sebuah angka untuk melihat faktor-faktornya.</p><div class="row" style="margin-bottom:10px"><div class="seg" role="group" aria-label="Mode tabel"><button aria-pressed="true" data-md="info">Lihat faktor</button><button aria-pressed="false" data-md="sieve">Saringan Eratosthenes</button></div></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start"><div class="nums" id="pg" aria-label="Tabel bilangan 1 sampai 100"></div><div><div id="pinfo" aria-live="polite"></div><div id="sctl" style="margin-top:12px"></div><div class="legend" style="margin-top:12px"><span><i style="background:#E0E7FF"></i>Prima</span><span><i style="background:var(--bg)"></i>Komposit / dicoret</span><span><i style="background:var(--acc)"></i>Sedang diproses</span></div></div></div></section><div id="ptree"></div><div id="pchk"></div>`;
+ let md='info',sel=null,sv=null;
+ const grid=()=>{let h='';for(let i=1;i<=100;i++){let c='';if(md==='info')c=isPrime(i)?'p':'c';else{c=sv.cross.has(i)?'x':sv.prime.has(i)?'p':'';if(sv.cur===i)c='cur'}h+=`<button data-n="${i}" class="${c} ${sel===i&&md==='info'?'sel':''}" aria-label="${i}${md==='info'?(isPrime(i)?', prima':i===1?', bukan prima':', komposit'):''}">${i}</button>`}$('#pg').innerHTML=h;
+  $$('#pg button').forEach(b=>b.onclick=()=>{if(md!=='info')return;sel=Number(b.dataset.n);grid();info();$(`#pg [data-n="${sel}"]`).focus()})};
+ const info=()=>{if(!sel){$('#pinfo').innerHTML='<div class="note">Pilih sebuah angka di tabel.</div>';return}const f=factors(sel);$('#pinfo').innerHTML=`<div class="note ${isPrime(sel)?'good':''}"><div class="big-res">${sel}</div><p style="margin:6px 0"><b>Faktor:</b> ${f.join(', ')} (${f.length} faktor)</p><p style="margin:0">${sel===1?'1 bukan bilangan prima karena hanya punya satu faktor.':isPrime(sel)?`✔ <b>Bilangan prima</b> — hanya habis dibagi 1 dan ${sel}.`:`<b>Bilangan komposit</b> — punya lebih dari 2 faktor. Faktorisasi prima: ${pfStr(sel)}.`}</p></div>`};
+ const SP=[2,3,5,7];
+ const sieveText=()=>{const s=sv.stage;return s===0?'Mulai dengan mencoret angka 1 karena 1 bukan bilangan prima.':s<=4?`Lingkari ${SP[s-1]} sebagai bilangan prima, lalu coret semua kelipatan ${SP[s-1]} (${SP[s-1]*2}, ${SP[s-1]*3}, …).`:'Selesai! Semua angka yang tidak dicoret adalah bilangan prima. Ada 25 bilangan prima dari 1 sampai 100.'};
+ const sieveCtl=()=>{$('#sctl').innerHTML=md==='sieve'?`<div class="note tip"><b>Langkah ${sv.stage+1}/6:</b> ${sieveText()}</div><div class="row" style="margin-top:10px"><button class="btn" id="sNext" ${sv.stage>=5?'disabled':''}>Langkah berikutnya</button><button class="btn ghost" id="sReset">Ulangi</button></div>`:'';if(md!=='sieve')return;
+  $('#sNext').onclick=()=>{sv.stage++;if(sv.stage<=4){const p=SP[sv.stage-1];sv.prime.add(p);sv.cur=p;for(let m=p*2;m<=100;m+=p)sv.cross.add(m)}else{sv.cur=null;for(let i=2;i<=100;i++)if(!sv.cross.has(i))sv.prime.add(i)}grid();sieveCtl();$('#sNext')&&!$('#sNext').disabled&&$('#sNext').focus()};
+  $('#sReset').onclick=()=>{reset();grid();sieveCtl()}};
+ const reset=()=>{sv={stage:0,cross:new Set([1]),prime:new Set(),cur:null}};
+ root.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{md=b.dataset.md;root.querySelectorAll('[data-md]').forEach(x=>x.setAttribute('aria-pressed',x===b));reset();grid();if(md==='info'){info()}else $('#pinfo').innerHTML='';sieveCtl()});
+ reset();grid();info();toolTree($('#ptree'),36);toolPrime($('#pchk'));
+};
+SIMS.kpk=root=>{
+ root.innerHTML=`<section class="card"><h3>📏 Garis Bilangan Kelipatan</h3><p class="muted">Lompatan pertama (atas) dan kedua (bawah). Titik kuning adalah KPK.</p><div class="row" style="align-items:end">${numIn('nlA','Bilangan A',4,1,20)}${numIn('nlB','Bilangan B',6,1,20)}<button class="btn" id="nlGo">Tampilkan</button></div><div id="nlO" style="margin-top:14px" aria-live="polite"></div></section><div id="kcalc"></div>`;
+ const run=()=>{const ra=readInt($('#nlA'),'Bilangan A',1,20),rb=readInt($('#nlB'),'Bilangan B',1,20);if(ra.err||rb.err){$('#nlO').innerHTML=errBox(ra.err||rb.err);return}const A=ra.v,B=rb.v,L=lcm(A,B);const M=Math.min(L*2,400),W=Math.max(640,M*12+60),sx=v=>30+v*(W-60)/M;
+  let s=`<div class="scroll"><svg viewBox="0 0 ${W} 170" style="width:100%;min-width:${Math.min(W,900)}px" role="img" aria-label="Garis bilangan kelipatan ${A} dan ${B} sampai ${M}. KPK = ${L}."><line x1="20" y1="85" x2="${W-10}" y2="85" stroke="#475569" stroke-width="2"/>`;
+  const step=M<=60?1:M<=150?5:10;for(let v=0;v<=M;v++){if(v%step===0)s+=`<line x1="${sx(v)}" y1="80" x2="${sx(v)}" y2="90" stroke="#94A3B8"/><text x="${sx(v)}" y="105" text-anchor="middle" font-size="11" fill="currentColor">${v}</text>`}
+  for(let v=A;v<=M;v+=A){s+=`<path d="M${sx(v-A)} 80 Q ${(sx(v-A)+sx(v))/2} ${80-Math.min(45,(sx(v)-sx(v-A))*.6)} ${sx(v)} 80" fill="none" stroke="#6366F1" stroke-width="2.2"/><circle cx="${sx(v)}" cy="80" r="${v%B===0?7:4}" fill="${v===L?'#FBBF24':v%B===0?'#8B5CF6':'#6366F1'}" stroke="${v===L?'#B45309':'none'}" stroke-width="2"/>`;if(v%B!==0||true)s+=`<text x="${sx(v)}" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">${v%A===0&&v<=M&&(M<=120||v%B===0)?v:''}</text>`}
+  for(let v=B;v<=M;v+=B){s+=`<path d="M${sx(v-B)} 90 Q ${(sx(v-B)+sx(v))/2} ${90+Math.min(45,(sx(v)-sx(v-B))*.6)} ${sx(v)} 90" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-dasharray="5 3"/><circle cx="${sx(v)}" cy="90" r="4" fill="#8B5CF6"/><text x="${sx(v)}" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#7C3AED">${M<=120||v%A===0?v:''}</text>`}
+  s+=`<text x="${sx(L)}" y="62" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">★ KPK</text></svg></div>`;
+  $('#nlO').innerHTML=s+`<p style="margin:8px 0 4px;font-weight:700;color:#4F46E5">Kelipatan ${A}</p><div class="mrow">${multUntil(A,Math.min(M,L+A*2)).map(m=>`<span class="${m===L?'best':m%B===0?'common':''}">${m}</span>`).join('')}</div><p style="margin:8px 0 4px;font-weight:700;color:#7C3AED">Kelipatan ${B}</p><div class="mrow">${multUntil(B,Math.min(M,L+B*2)).map(m=>`<span class="${m===L?'best':m%A===0?'common':''}">${m}</span>`).join('')}</div><div class="note good" style="margin-top:12px">Kelipatan persekutuan terkecil dari ${A} dan ${B} adalah <b>${L}</b>. Jadi, KPK(${A}, ${B}) = ${L}.</div>`};
+ $('#nlGo').onclick=run;enter(['nlA','nlB'],run);run();toolKPK($('#kcalc'));
+};
+const STORIES=[['Dua lampu berkedip setiap 6 dan 8 detik. Kapan berkedip bersamaan lagi?','KPK','Kata "bersamaan lagi" → mencari kelipatan yang sama.'],['24 kue dan 36 permen dibagi ke kantong sama banyak sebanyak-banyaknya.','FPB','Membagi rata sebanyak-banyaknya → faktor yang sama terbesar.'],['Andi les setiap 4 hari, Budi setiap 6 hari. Kapan les bersama lagi?','KPK','Mencari waktu bertemu lagi → KPK.'],['Pita 45 cm dan 60 cm dipotong sama panjang sepanjang-panjangnya.','FPB','Memotong sama panjang terpanjang → FPB.'],['Bus A berangkat tiap 15 menit, bus B tiap 20 menit. Kapan berangkat bersama lagi?','KPK','"Berangkat bersama lagi" → KPK.'],['30 siswa putra dan 42 siswa putri dibagi ke kelompok sama banyak, kelompok sebanyak-banyaknya.','FPB','Membentuk kelompok sebanyak-banyaknya → FPB.'],['Ubin persegi terbesar untuk menutupi lantai 120 cm × 90 cm tanpa dipotong.','FPB','Ukuran terbesar yang membagi habis kedua sisi → FPB.'],['Ibu belanja ke pasar setiap 3 hari, Bibi setiap 5 hari. Kapan bertemu di pasar lagi?','KPK','Bertemu lagi → KPK.']];
+SIMS.fpb=root=>{
+ root.innerHTML=`<section class="card"><h3>⭕ Diagram Venn Faktor</h3><div class="row" style="align-items:end">${numIn('vA','Bilangan A',12,1,100)}${numIn('vB','Bilangan B',18,1,100)}<button class="btn" id="vGo">Tampilkan</button></div><div id="vO" style="margin-top:12px" aria-live="polite"></div></section>
+ <section class="card"><h3>🍎 Simulasi Membagi Buah ke Kantong</h3><p class="muted">Geser jumlah kantong. Kantong dikatakan adil jika semua buah terbagi sama banyak tanpa sisa.</p><div class="row" style="align-items:end">${numIn('gA','Apel',12,1,60)}${numIn('gB','Jeruk',18,1,60)}</div><div class="field" style="margin-top:12px"><label for="gK">Jumlah kantong: <span id="gKv">1</span></label><input id="gK" type="range" min="1" max="12" value="2" style="width:100%;min-height:44px"></div><div class="row" style="margin-top:8px"><button class="btn sec sm" id="gBest">Cari jumlah kantong terbanyak</button></div><div id="gO" style="margin-top:12px" aria-live="polite"></div></section>
+ <div id="fcalc"></div>
+ <section class="card"><h3>🎮 Permainan: KPK atau FPB?</h3><p class="muted">Baca soal cerita, lalu tentukan cara penyelesaiannya.</p><div id="kfO"></div></section>`;
+ const venn=()=>{const ra=readInt($('#vA'),'Bilangan A',1,100),rb=readInt($('#vB'),'Bilangan B',1,100);if(ra.err||rb.err){$('#vO').innerHTML=errBox(ra.err||rb.err);return}const A=ra.v,B=rb.v,G=gcd(A,B);$('#vO').innerHTML=`<div style="display:flex;justify-content:center">${vennSVG(A,B)}</div><div class="note good">Faktor persekutuan ${A} dan ${B}: <b>${factors(G).join(', ')}</b>. Yang terbesar (warna oranye) adalah <b>${G}</b> = FPB.</div>`};
+ $('#vGo').onclick=venn;enter(['vA','vB'],venn);venn();
+ const grp=()=>{const ra=readInt($('#gA'),'Banyak apel',1,60),rb=readInt($('#gB'),'Banyak jeruk',1,60);if(ra.err||rb.err){$('#gO').innerHTML=errBox(ra.err||rb.err);return}const A=ra.v,B=rb.v;const mx=Math.min(A,B,20);$('#gK').max=mx;let k=Math.min(Number($('#gK').value),mx);$('#gK').value=k;$('#gKv').textContent=k;
+  const okA=A%k===0,okB=B%k===0,ok=okA&&okB;let h='<div class="objs">';for(let i=0;i<k;i++){const pa=Math.floor(A/k)+(i<A%k?1:0),pb=Math.floor(B/k)+(i<B%k?1:0);h+=`<div class="grp"><span class="who">Kantong ${i+1}</span>${'<i class="dot" style="background:#EF4444"></i>'.repeat(pa)}${'<i class="dot y"></i>'.repeat(pb)}</div>`}h+='</div>';
+  $('#gO').innerHTML=h+`<div class="note ${ok?'good':'bad'}" style="margin-top:10px">${ok?`✔ Adil! Setiap kantong berisi ${A/k} apel dan ${B/k} jeruk. ${k===gcd(A,B)?`<b>${k} adalah jumlah kantong terbanyak = FPB(${A}, ${B}).</b>`:`Coba cari jumlah kantong yang lebih banyak!`}`:`✘ Belum adil: ${!okA?`${A} apel tidak bisa dibagi rata ke ${k} kantong`:''}${!okA&&!okB?' dan ':''}${!okB?`${B} jeruk tidak bisa dibagi rata ke ${k} kantong`:''}.`}</div><div class="legend" style="margin-top:6px"><span><i style="background:#EF4444"></i>Apel</span><span><i style="background:var(--acc)"></i>Jeruk</span></div>`};
+ $('#gK').oninput=grp;['gA','gB'].forEach(id=>$('#'+id).oninput=grp);$('#gBest').onclick=()=>{const ra=readInt($('#gA'),'a',1,60),rb=readInt($('#gB'),'b',1,60);if(ra.err||rb.err){grp();return}$('#gK').value=gcd(ra.v,rb.v);grp()};grp();
+ toolFPB($('#fcalc'));
+ let gi=0,score=0,answered=false;const order=shuffle(STORIES);
+ const game=()=>{if(gi>=order.length){$('#kfO').innerHTML=`<div class="note good"><b>Selesai!</b> Skormu ${score} dari ${order.length}.</div><button class="btn" id="kfR" style="margin-top:10px">Main lagi</button>`;$('#kfR').onclick=()=>{gi=0;score=0;game()};return}const s=order[gi];answered=false;
+  $('#kfO').innerHTML=`<p class="muted" style="margin:0">Soal ${gi+1}/${order.length} • Skor ${score}</p><p style="font-size:18px;font-weight:700">${s[0]}</p><div class="row"><button class="btn" data-a="KPK">KPK</button><button class="btn" style="background:var(--ok-d);box-shadow:0 3px 0 #166534" data-a="FPB">FPB</button></div><div id="kfF" aria-live="polite" style="margin-top:10px"></div>`;
+  $$('#kfO [data-a]').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const ok=b.dataset.a===s[1];if(ok)score++;$('#kfF').innerHTML=`<div class="note ${ok?'good':'bad'}">${ok?'✔ Benar!':'✘ Belum tepat. Jawabannya '+s[1]+'.'} ${s[2]}</div><button class="btn sec sm" id="kfN" style="margin-top:8px">Soal berikutnya →</button>`;$('#kfN').onclick=()=>{gi++;game()};$('#kfN').focus()})};
+ game();
+};
+SIMS.kali=root=>{
+ root.innerHTML=`<section class="card"><h3>🧮 Tabel Perkalian Interaktif 1–12</h3><p class="muted">Tekan sebuah kotak untuk melihat artinya.</p><div class="scroll"><table class="ttab" id="tt" aria-label="Tabel perkalian"></table></div><div id="ttO" style="margin-top:10px" aria-live="polite"></div></section>
+ <section class="card"><h3>🟠 Visualisasi Array & Kelompok Benda</h3><div class="row" style="align-items:end"><div class="field" style="flex:1 1 160px"><label for="arR">Banyak baris (kelompok): <span id="arRv">3</span></label><input id="arR" type="range" min="1" max="10" value="3" style="width:100%;min-height:44px"></div><div class="field" style="flex:1 1 160px"><label for="arC">Isi tiap baris: <span id="arCv">4</span></label><input id="arC" type="range" min="1" max="12" value="4" style="width:100%;min-height:44px"></div></div><div id="arO" style="margin-top:12px" aria-live="polite"></div></section>
+ <div id="mcalc"></div>
+ <section class="card"><h3>🃏 Flashcard Hafalan Perkalian</h3><div class="row" style="align-items:end"><div class="field" style="flex:0 1 200px"><label for="fcT">Tabel perkalian</label><select id="fcT"><option value="0">Acak 2–12</option>${Array.from({length:11},(_,i)=>`<option value="${i+2}">Tabel ${i+2}</option>`).join('')}</select></div></div><div id="hfO" style="margin-top:12px"></div></section>
+ <section class="card"><h3>⚡ Mini Game Kecepatan</h3><p class="muted">Jawab perkalian sebanyak-banyaknya. Timer bersifat opsional.</p><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="spT" checked style="width:22px;height:22px"> Pakai timer 60 detik</label><div id="spO" style="margin-top:8px"></div></section>`;
+ let sel=null;const tt=()=>{let h='<thead><tr><th scope="col">×</th>'+Array.from({length:12},(_,j)=>`<th scope="col">${j+1}</th>`).join('')+'</tr></thead><tbody>';for(let i=1;i<=12;i++){h+=`<tr><th scope="row">${i}</th>`;for(let j=1;j<=12;j++){const c=sel?(sel[0]===i&&sel[1]===j?'hit':(sel[0]===i&&j<=sel[1])||(sel[1]===j&&i<=sel[0])?'hr':''):'';h+=`<td><button data-r="${i}" data-c="${j}" class="${c}" aria-label="${i} kali ${j} sama dengan ${i*j}">${i*j}</button></td>`}h+='</tr>'}$('#tt').innerHTML=h+'</tbody>';
+  $$('#tt button').forEach(b=>b.onclick=()=>{sel=[+b.dataset.r,+b.dataset.c];tt();const[i,j]=sel;$('#ttO').innerHTML=`<div class="note"><b>${i} × ${j} = ${i*j}</b><br>Artinya ${i} kelompok berisi ${j}: ${Array(i).fill(j).join(' + ')} = ${i*j}${i!==j?`<br>Sifat komutatif: ${j} × ${i} juga ${i*j}.`:''}</div>`;$(`#tt [data-r="${i}"][data-c="${j}"]`).focus()})};tt();
+ const arr=()=>{const r=+$('#arR').value,c=+$('#arC').value;$('#arRv').textContent=r;$('#arCv').textContent=c;$('#arO').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-items:center"><div>${arraySVG(r,c)}</div><div><div class="formula">${r} × ${c} = ${r*c}</div><p style="margin-top:10px">Penjumlahan berulang:<br><b>${Array(r).fill(c).join(' + ')} = ${r*c}</b></p></div></div><p style="font-weight:700;margin:12px 0 6px">Dalam kelompok benda:</p><div class="objs">${Array.from({length:r},(_,i)=>`<div class="grp"><span class="who">Kelompok ${i+1}</span>${'<i class="dot y"></i>'.repeat(c)}</div>`).join('')}</div>`};$('#arR').oninput=arr;$('#arC').oninput=arr;arr();
+ toolMul($('#mcalc'));
+ let hf=null,flip=false,known=0,seen=0;const newHF=()=>{const t=+$('#fcT').value;const a=t||2+Math.floor(Math.random()*11),b=1+Math.floor(Math.random()*12);hf=[a,b];flip=false;drawHF()};
+ const drawHF=()=>{$('#hfO').innerHTML=`<div style="text-align:center;padding:26px;border-radius:18px;background:${flip?'var(--okbg)':'linear-gradient(135deg,#6366F1,#8B5CF6)'};color:${flip?'inherit':'#fff'};font-size:40px;font-weight:800">${hf[0]} × ${hf[1]} = ${flip?hf[0]*hf[1]:'?'}</div><div class="row" style="justify-content:center;margin-top:12px">${flip?`<button class="btn ok" id="hfY">Saya tahu ✔</button><button class="btn sec" id="hfN2">Belum hafal</button>`:`<button class="btn yel" id="hfF">Balik kartu</button>`}</div><p class="muted" style="text-align:center;margin-top:8px">Hafal ${known} dari ${seen} kartu</p>`;
+  if(flip){$('#hfY').onclick=()=>{known++;seen++;newHF()};$('#hfN2').onclick=()=>{seen++;newHF()}}else $('#hfF').onclick=()=>{flip=true;drawHF();$('#hfY').focus()}};
+ $('#fcT').onchange=newHF;newHF();
+ let sp=null;const spStart=()=>{const useT=$('#spT').checked;sp={score:0,tries:0,end:useT?Date.now()+60000:null,q:null};nextSp()};
+ const nextSp=()=>{sp.q=[2+Math.floor(Math.random()*11),2+Math.floor(Math.random()*11)];$('#spO').innerHTML=`<div class="row" style="justify-content:space-between;font-weight:700"><span>Skor: ${sp.score}/${sp.tries}</span><span id="spC">${sp.end?clock(sp.end-Date.now()):'Tanpa timer'}</span></div><div style="font-size:36px;font-weight:800;text-align:center;margin:10px 0">${sp.q[0]} × ${sp.q[1]} = ?</div><form id="spF" class="row" style="justify-content:center"><input id="spI" inputmode="numeric" aria-label="Jawaban" style="max-width:160px;text-align:center;font-size:24px;font-weight:700" autocomplete="off"><button class="btn">Jawab</button><button type="button" class="btn ghost" id="spS">Berhenti</button></form><div id="spFb" aria-live="polite" style="text-align:center;margin-top:8px;min-height:28px"></div>`;
+  $('#spI').focus();$('#spF').onsubmit=e=>{e.preventDefault();const v=$('#spI').value.trim();if(v===''){$('#spFb').textContent='Isi jawabannya dulu.';return}sp.tries++;const ok=toNum(v)===sp.q[0]*sp.q[1];if(ok)sp.score++;const prev=sp.q;nextSp();$('#spFb').innerHTML=ok?'<b style="color:var(--ok-d)">✔ Benar!</b>':`<b style="color:var(--err-d)">✘ ${prev[0]} × ${prev[1]} = ${prev[0]*prev[1]}</b>`};$('#spS').onclick=spEnd};
+ const spEnd=()=>{clearInterval(spTimer);if(!sp)return;$('#spO').innerHTML=`<div class="note good"><b>Permainan selesai!</b> Kamu menjawab benar ${sp.score} dari ${sp.tries} soal.</div><button class="btn" id="spGo" style="margin-top:10px">Main lagi</button>`;$('#spGo').onclick=()=>{spStart();runT()};sp=null};
+ let spTimer=null;const runT=()=>{clearInterval(spTimer);if(!sp||!sp.end)return;spTimer=setInterval(()=>{if(!sp)return clearInterval(spTimer);const l=sp.end-Date.now();const c=$('#spC');if(c)c.textContent=clock(l);if(l<=0)spEnd()},250)};onLeave(()=>clearInterval(spTimer));
+ $('#spO').innerHTML='<button class="btn" id="spGo">Mulai Game ⚡</button>';$('#spGo').onclick=()=>{spStart();runT()};
+};
+const KIDS=['Ani','Budi','Citra','Dodi','Eka','Fajar','Gita','Hana'];
+SIMS.bagi=root=>{
+ root.innerHTML=`<section class="card"><h3>🍬 Membagi Benda Secara Merata</h3><p class="muted">Atur banyak permen dan banyak anak, lalu tekan "Bagikan!" untuk melihat permen dibagikan satu per satu.</p><div class="row" style="align-items:end">${numIn('dvN','Banyak permen',17,0,60)}${numIn('dvK','Banyak anak',5,1,8)}<button class="btn" id="dvGo">Bagikan!</button></div><div id="dvO" style="margin-top:12px" aria-live="polite"></div></section>
+ <section class="card"><h3>🎮 Permainan: Bantu Membagikan</h3><p class="muted">Tebak berapa permen yang didapat tiap anak dan sisanya.</p><div id="gmO"></div></section>
+ <div id="dcalc"></div>`;
+ let tm=null;
+ const share=(N,K,anim,cb)=>{clearInterval(tm);const got=Array(K).fill(0);const q=Math.floor(N/K),r=N%K;let given=0;const total=q*K;
+  const draw=()=>{$('#dvO').innerHTML=`<div class="objs">${got.map((g,i)=>`<div class="grp" style="min-width:110px"><span class="who">${KIDS[i]}</span>${'<i class="dot" style="background:#EC4899"></i>'.repeat(g)||'<span class="muted" style="font-size:13px">—</span>'}<span class="who" style="color:var(--ink)">${g}</span></div>`).join('')}<div class="grp" style="min-width:110px;border-color:var(--acc)"><span class="who">Belum dibagi</span>${'<i class="dot y"></i>'.repeat(N-given)||'<span class="muted" style="font-size:13px">habis</span>'}</div></div>${given>=total?`<div class="note good" style="margin-top:10px"><b>${N} ÷ ${K} = ${q}${r?` sisa ${r}`:''}</b><br>Setiap anak mendapat ${q} permen${r?`, dan ${r} permen tersisa karena tidak cukup untuk dibagi lagi ke ${K} anak`:' dan tidak ada sisa'}.<br>Periksa: ${q} × ${K}${r?` + ${r}`:''} = ${N}</div>`:''}`};
+  if(!anim||reduced()){got.fill(q);given=total;draw();cb&&cb();return}draw();tm=setInterval(()=>{if(given>=total){clearInterval(tm);draw();cb&&cb();return}got[given%K]++;given++;draw()},Math.max(80,1500/Math.max(total,1)))};
+ const go1=()=>{const rn=readInt($('#dvN'),'Banyak permen',0,60),rk=readInt($('#dvK'),'Banyak anak',0,8);let e=rn.err||rk.err;if(!e&&rk.v===0)e='Banyak anak tidak boleh 0. Kita tidak bisa membagi ke nol orang!';if(e){$('#dvO').innerHTML=errBox(e);return}share(rn.v,rk.v,true)};
+ $('#dvGo').onclick=go1;enter(['dvN','dvK'],go1);share(17,5,false);onLeave(()=>clearInterval(tm));
+ let G2;const newG=()=>{const K=2+Math.floor(Math.random()*5),N=K*(2+Math.floor(Math.random()*6))+Math.floor(Math.random()*K);G2={N,K};
+  $('#gmO').innerHTML=`<p style="font-size:18px;font-weight:700">${N} permen dibagikan sama banyak kepada ${K} anak (${KIDS.slice(0,K).join(', ')}).</p><form id="gmF" class="row" style="align-items:end"><div class="field" style="flex:1 1 140px"><label for="gmQ">Tiap anak mendapat</label><input id="gmQ" inputmode="numeric" autocomplete="off"></div><div class="field" style="flex:1 1 140px"><label for="gmR">Sisa permen</label><input id="gmR" inputmode="numeric" autocomplete="off"></div><button class="btn">Periksa</button></form><div id="gmFb" aria-live="polite" style="margin-top:10px"></div>`;
+  $('#gmF').onsubmit=e=>{e.preventDefault();const q=$('#gmQ').value.trim(),r=$('#gmR').value.trim();if(q===''||r===''){$('#gmFb').innerHTML=errBox('Isi kedua kotak dulu. Jika tidak ada sisa, tulis 0.');return}const okQ=toNum(q)===Math.floor(N/K),okR=toNum(r)===N%K;
+   $('#gmFb').innerHTML=okQ&&okR?`<div class="note good">✔ Benar! ${N} ÷ ${K} = ${Math.floor(N/K)}${N%K?` sisa ${N%K}`:''}. Lihat pembagiannya di atas.</div><button class="btn sec sm" id="gmN" style="margin-top:8px">Soal baru →</button>`:`<div class="note bad">Belum tepat. Petunjuk: cari kelipatan ${K} terbesar yang tidak lebih dari ${N}. ${!okQ?'Periksa banyak permen tiap anak. ':''}${!okR?'Periksa sisanya (harus kurang dari '+K+').':''}</div><button class="btn sec sm" id="gmS" style="margin-top:8px">Lihat jawabannya</button>`;
+   const n2=$('#gmN');if(n2){$('#dvN').value=N;$('#dvK').value=K;share(N,K,true);n2.onclick=newG}const s2=$('#gmS');if(s2)s2.onclick=()=>{$('#dvN').value=N;$('#dvK').value=K;share(N,K,true);$('#gmFb').innerHTML=`<div class="note">${N} ÷ ${K} = ${Math.floor(N/K)} sisa ${N%K}. Lihat simulasi di atas.</div><button class="btn sec sm" id="gmN" style="margin-top:8px">Soal baru →</button>`;$('#gmN').onclick=newG}}};
+ newG();toolDiv($('#dcalc'));
+};
+SIMS.pecahan=root=>{root.innerHTML='<div id="frc"></div><section class="card"><h3>🧠 Ingat urutannya</h3><div class="grid g4"><div class="note" style="text-align:center"><b class="cls" style="font-size:20px">1. Kali</b><br>bilangan bulat × penyebut</div><div class="note" style="text-align:center"><b class="cln" style="font-size:20px">2. Tambah</b><br>hasilnya + pembilang</div><div class="note" style="text-align:center"><b class="cld" style="font-size:20px">3. Tetap</b><br>penyebut tidak berubah</div></div></section>';toolFrac($('#frc'),{title:'🍕 Simulasi Pecahan Campuran',sub:'Ubah bilangan bulat, pembilang, dan penyebut. Tekan "Animasikan" untuk menghitung semua potongan satu per satu — begitulah bagian utuh berubah menjadi potongan pecahan.'})};
+
+/* =========================================================
+   VIEW: KOTAK ALAT
+   ========================================================= */
+const TOOLS=[['prime','Pengecek Prima',toolPrime],['tree','Pohon Faktor',toolTree],['kpk','KPK',toolKPK],['fpb','FPB',toolFPB],['mul','Perkalian Bersusun',toolMul],['div','Pembagian Bersusun',toolDiv],['frac','Konverter Pecahan',toolFrac]];
+let toolSel='prime';
+VIEWS.alat=main=>{
+ main.innerHTML=topbar('Kotak Alat Matematika')+`<p class="muted">Setiap alat menampilkan proses penyelesaian, bukan hanya hasil akhirnya.</p><div class="seg" role="group" aria-label="Pilih alat" style="margin-bottom:16px">${TOOLS.map(([k,l])=>`<button aria-pressed="${k===toolSel}" data-tl="${k}">${l}</button>`).join('')}</div><div id="toolBox"></div>`;
+ TOOLS.find(t=>t[0]===toolSel)[2]($('#toolBox'));
+ $$('[data-tl]').forEach(b=>b.onclick=()=>{toolSel=b.dataset.tl;go._noFocus=true;route();const n=$(`[data-tl="${toolSel}"]`);n&&n.focus()});
+};
+
+/* ---------- Start ---------- */
+if(S.session&&S.session.finished)S.session=null;
+route();
+})();
+</script>
+</body>
+</html>
